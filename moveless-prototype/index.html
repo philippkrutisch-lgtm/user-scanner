@@ -447,11 +447,14 @@
     background-color:#F1EEE6;
     border:1px solid var(--line);border-radius:12px;
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);
+    cursor:grab;touch-action:none;
   }
+  .fleetmap.panning{cursor:grabbing;}
   .fleetmap::after{
     content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
     background:radial-gradient(ellipse at 50% 42%, transparent 58%, rgba(20,18,12,.06) 100%);
   }
+  .map-content{position:absolute;inset:0;width:100%;height:100%;transform-origin:0 0;}
   .fleetmap .basemap{position:absolute;inset:0;width:100%;height:100%;display:block;}
   .fleetmap .connectors{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;}
   .fleetmap .zone-label{
@@ -525,6 +528,20 @@
   .map-chrome-btn:active{transform:scale(.92);}
   .compass-btn{top:14px;right:14px;}
   .locate-btn{bottom:14px;right:14px;}
+  .zoom-ctrl{
+    position:absolute;right:14px;top:50%;transform:translateY(-50%);z-index:5;
+    background:rgba(255,255,255,.94);border-radius:9px;box-shadow:0 3px 10px rgba(0,0,0,.2);
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+  .zoom-ctrl button{
+    width:34px;height:32px;border:none;background:none;cursor:pointer;
+    font-size:18px;font-weight:400;color:#1C1C1E;display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-body);padding:0;
+  }
+  .zoom-ctrl button:hover{background:rgba(0,0,0,.05);}
+  .zoom-ctrl button:active{background:rgba(0,0,0,.1);}
+  .zoom-ctrl button:disabled{color:#C7C7CC;cursor:default;background:none;}
+  .zoom-ctrl .zdiv{height:1px;background:rgba(0,0,0,.1);}
   @keyframes popupIn{
     from{opacity:0;transform:translate(-50%, calc(-100% - 4px)) scale(.94);}
     to{opacity:1;transform:translate(-50%, calc(-100% - 14px)) scale(1);}
@@ -1005,7 +1022,7 @@
             <span class="sw"><i style="background:#FF3B30;"></i>Job destination</span>
             <span class="sw"><i style="background:#1C1C1E;border-radius:2px;"></i>Depot</span>
           </div>
-          <div class="foot-note">Illustrative city map of the Frankfurt metro area, not to scale. Technician positions are simulated for this demo and drift automatically every few seconds. A solid connector line means the technician is on that job; a dashed line means they're en route to it. Click any pin or list row for details, and use the map links for real turn-by-turn navigation.</div>
+          <div class="foot-note">Illustrative city map of the Frankfurt metro area, not to scale. Scroll or pinch to zoom, drag to pan, or use the +/− control — the locate button recenters. Technician positions are simulated for this demo and drift automatically every few seconds. A solid connector line means the technician is on that job; a dashed line means they're en route to it. Click any pin or list row for details, and use the map links for real turn-by-turn navigation.</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:16px;">
           <div class="card">
@@ -1590,6 +1607,7 @@
   }
 
   var fleetMapEl = document.getElementById('fleetMap');
+  var mapContentEl = null;
   var openPopupKey = null;
   function closeMapPopups(){ fleetMapEl.querySelectorAll('.map-popup').forEach(function(p){ p.remove(); }); openPopupKey=null; }
   function openMapPopup(d, kind){
@@ -1603,8 +1621,79 @@
       '<div class="mp-name">'+d.name+'</div>'+
       '<div class="mp-addr">'+(kind==='tech'?(d.role+' · position simulated'):(kind==='depot'?d.role:d.addr))+'</div>'+
       mapLinksStacked(d);
-    fleetMapEl.appendChild(popup);
+    mapContentEl.appendChild(popup);
     popup.querySelector('.mp-close').addEventListener('click', function(e){ e.stopPropagation(); closeMapPopups(); });
+  }
+
+  /* ---- zoom & pan ---- */
+  var mapView={scale:1, tx:0, ty:0, min:1, max:4.5};
+  function applyMapTransform(){
+    mapContentEl.style.transform='translate('+mapView.tx.toFixed(1)+'px,'+mapView.ty.toFixed(1)+'px) scale('+mapView.scale.toFixed(3)+')';
+  }
+  function clampPan(){
+    var w=fleetMapEl.clientWidth, h=fleetMapEl.clientHeight;
+    var maxX=w*(mapView.scale-1)+w*0.15, maxY=h*(mapView.scale-1)+h*0.15;
+    mapView.tx=Math.max(-maxX,Math.min(maxX,mapView.tx));
+    mapView.ty=Math.max(-maxY,Math.min(maxY,mapView.ty));
+  }
+  function updateZoomUI(){
+    var zin=document.getElementById('zoomIn'), zout=document.getElementById('zoomOut');
+    if(zin) zin.disabled = mapView.scale>=mapView.max-0.001;
+    if(zout) zout.disabled = mapView.scale<=mapView.min+0.001;
+  }
+  function zoomAt(cx,cy,factor){
+    var newScale=Math.max(mapView.min,Math.min(mapView.max,mapView.scale*factor));
+    if(newScale===mapView.scale) return;
+    var contentX=(cx-mapView.tx)/mapView.scale, contentY=(cy-mapView.ty)/mapView.scale;
+    mapView.scale=newScale;
+    mapView.tx=cx-contentX*mapView.scale;
+    mapView.ty=cy-contentY*mapView.scale;
+    clampPan();
+    applyMapTransform();
+    updateZoomUI();
+  }
+  function resetMapView(){
+    mapView.scale=1; mapView.tx=0; mapView.ty=0;
+    applyMapTransform();
+    updateZoomUI();
+  }
+  var panState={active:false, moved:false, startX:0, startY:0, startTx:0, startTy:0};
+  function setupPanZoom(){
+    fleetMapEl.addEventListener('pointerdown', function(e){
+      if(e.target.closest('.map-search, .map-chrome-btn, .zoom-ctrl, .map-popup')) return;
+      panState.active=true; panState.moved=false;
+      panState.startX=e.clientX; panState.startY=e.clientY;
+      panState.startTx=mapView.tx; panState.startTy=mapView.ty;
+      try{ fleetMapEl.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    fleetMapEl.addEventListener('pointermove', function(e){
+      if(!panState.active) return;
+      var dx=e.clientX-panState.startX, dy=e.clientY-panState.startY;
+      if(Math.abs(dx)>3||Math.abs(dy)>3){
+        if(!panState.moved){ panState.moved=true; fleetMapEl.classList.add('panning'); closeMapPopups(); }
+        mapView.tx=panState.startTx+dx;
+        mapView.ty=panState.startTy+dy;
+        clampPan();
+        applyMapTransform();
+      }
+    });
+    function endPan(){
+      panState.active=false;
+      fleetMapEl.classList.remove('panning');
+    }
+    fleetMapEl.addEventListener('pointerup', endPan);
+    fleetMapEl.addEventListener('pointercancel', endPan);
+    fleetMapEl.addEventListener('wheel', function(e){
+      e.preventDefault();
+      var rect=fleetMapEl.getBoundingClientRect();
+      var factor=e.deltaY<0 ? 1.15 : 1/1.15;
+      zoomAt(e.clientX-rect.left, e.clientY-rect.top, factor);
+    }, {passive:false});
+    fleetMapEl.addEventListener('dblclick', function(e){
+      if(e.target.closest('.map-search, .map-chrome-btn, .zoom-ctrl')) return;
+      var rect=fleetMapEl.getBoundingClientRect();
+      zoomAt(e.clientX-rect.left, e.clientY-rect.top, 1.6);
+    });
   }
   function buildPin(d, kind){
     var searchText=(d.name+' '+(d.district||d.addr||'')).toLowerCase();
@@ -1631,20 +1720,26 @@
     });
   }
   function renderMap(){
-    var html=buildBasemap()+buildConnectors();
-    zoneLabels.forEach(function(z){ html+='<div class="zone-label" style="left:'+z.x+'%;top:'+z.y+'%;">'+z.t+'</div>'; });
-    html+=buildPin(DEPOT,'depot');
-    technicians.forEach(function(t){ html+=buildPin(t,'tech'); });
-    destinations.forEach(function(d){ html+=buildPin(d,'dest'); });
-    html+='<div class="map-search"><span class="search-ic">⌕</span><input type="text" id="mapSearch" placeholder="Search technicians, jobs, districts…"></div>';
-    html+='<div class="map-scale"><div class="map-scale-bar"></div><span>≈ 500 m</span></div>';
-    html+='<button type="button" class="map-chrome-btn compass-btn" id="compassBtn" title="North" aria-label="Compass">'+COMPASS_ICON+'</button>';
-    html+='<button type="button" class="map-chrome-btn locate-btn" id="locateBtn" title="Refresh live positions" aria-label="Refresh live positions">'+LOCATE_ICON+'</button>';
-    fleetMapEl.innerHTML=html;
+    var inner=buildBasemap()+buildConnectors();
+    zoneLabels.forEach(function(z){ inner+='<div class="zone-label" style="left:'+z.x+'%;top:'+z.y+'%;">'+z.t+'</div>'; });
+    inner+=buildPin(DEPOT,'depot');
+    technicians.forEach(function(t){ inner+=buildPin(t,'tech'); });
+    destinations.forEach(function(d){ inner+=buildPin(d,'dest'); });
+
+    var chrome='<div class="map-search"><span class="search-ic">⌕</span><input type="text" id="mapSearch" placeholder="Search technicians, jobs, districts…"></div>';
+    chrome+='<div class="map-scale"><div class="map-scale-bar"></div><span>≈ 500 m</span></div>';
+    chrome+='<button type="button" class="map-chrome-btn compass-btn" id="compassBtn" title="North" aria-label="Compass">'+COMPASS_ICON+'</button>';
+    chrome+='<div class="zoom-ctrl"><button type="button" id="zoomIn" aria-label="Zoom in">+</button><div class="zdiv"></div><button type="button" id="zoomOut" aria-label="Zoom out">−</button></div>';
+    chrome+='<button type="button" class="map-chrome-btn locate-btn" id="locateBtn" title="Recenter and refresh live positions" aria-label="Recenter and refresh live positions">'+LOCATE_ICON+'</button>';
+
+    fleetMapEl.innerHTML='<div class="map-content" id="mapContent">'+inner+'</div>'+chrome;
+    mapContentEl=document.getElementById('mapContent');
+    applyMapTransform();
 
     fleetMapEl.querySelectorAll('.map-pin').forEach(function(pin){
       pin.addEventListener('click', function(e){
         e.stopPropagation();
+        if(panState.moved) return;
         var kind=pin.dataset.kind, name=pin.dataset.name, d;
         if(kind==='depot') d=DEPOT;
         else if(kind==='tech') d=technicians.find(function(x){return x.name===name;});
@@ -1652,19 +1747,31 @@
         openMapPopup(d, kind);
       });
     });
-    fleetMapEl.addEventListener('click', closeMapPopups);
+    fleetMapEl.addEventListener('click', function(){ if(!panState.moved) closeMapPopups(); });
     document.getElementById('mapSearch').addEventListener('input', handleMapSearch);
     document.getElementById('mapSearch').addEventListener('click', function(e){ e.stopPropagation(); });
     document.getElementById('locateBtn').addEventListener('click', function(e){
       e.stopPropagation();
+      resetMapView();
       jitterTechnicians();
-      showToast('Refreshed live technician positions');
+      showToast('Recentered and refreshed live positions');
     });
+    document.getElementById('zoomIn').addEventListener('click', function(e){
+      e.stopPropagation();
+      zoomAt(fleetMapEl.clientWidth/2, fleetMapEl.clientHeight/2, 1.35);
+    });
+    document.getElementById('zoomOut').addEventListener('click', function(e){
+      e.stopPropagation();
+      zoomAt(fleetMapEl.clientWidth/2, fleetMapEl.clientHeight/2, 1/1.35);
+    });
+    updateZoomUI();
+    setupPanZoom();
   }
   renderMap();
   function focusMapPin(kind, name){
     var d = kind==='depot' ? DEPOT : (kind==='tech' ? technicians.find(function(x){return x.name===name;}) : destinations.find(function(x){return x.name===name;}));
     if(!d) return;
+    resetMapView();
     openMapPopup(d, kind);
     fleetMapEl.scrollIntoView({block:'nearest', behavior:'smooth'});
   }
