@@ -219,10 +219,28 @@
   .topbar h2{font-size:19px;font-weight:700;}
   .topbar .sub{font-size:12.5px;color:var(--muted);margin-top:2px;}
   .topbar-right{display:flex;align-items:center;gap:18px;}
+  .period-wrap{position:relative;}
   .period{
     font-family:var(--font-mono);font-size:12px;border:1px solid var(--line);
     padding:7px 12px;border-radius:3px;color:var(--muted);background:var(--paper);
+    cursor:pointer;transition:border-color .15s ease,color .15s ease;
   }
+  .period:hover{border-color:var(--moss);color:var(--text);}
+  .period[aria-expanded="true"]{border-color:var(--moss);color:var(--text);background:var(--moss-soft);}
+  .period-menu{
+    position:absolute;top:calc(100% + 6px);right:0;z-index:20;min-width:172px;
+    background:var(--surface);border:1px solid var(--line);border-radius:4px;
+    box-shadow:0 14px 32px rgba(0,0,0,.14);overflow:hidden;padding:4px;
+  }
+  .period-menu button{
+    display:flex;justify-content:space-between;align-items:center;width:100%;
+    font-family:var(--font-mono);font-size:12.5px;color:var(--text);
+    padding:8px 10px;border:none;background:none;cursor:pointer;border-radius:3px;text-align:left;
+  }
+  .period-menu button:hover{background:var(--paper);}
+  .period-menu button.active{background:var(--moss-soft);color:var(--moss-ink);font-weight:700;}
+  .period-menu button .chk{color:var(--moss-ink);visibility:hidden;}
+  .period-menu button.active .chk{visibility:visible;}
   .who{display:flex;align-items:center;gap:9px;text-align:right;}
   .who .name{font-size:12.5px;font-weight:700;}
   .who .org{font-size:11px;color:var(--muted);}
@@ -430,6 +448,9 @@
     border:1px solid var(--line);border-radius:4px;
   }
   .fleetmap .basemap{position:absolute;inset:0;width:100%;height:100%;display:block;}
+  .fleetmap .connectors{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;}
+  .map-pin.tech.status-onjob .dot{background:var(--muted-2);}
+  .map-pin.tech.status-enroute .dot{background:#8A6A1F;}
   .fleetmap .zone-label{
     position:absolute;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;
     color:var(--muted-2);opacity:.75;text-transform:uppercase;pointer-events:none;
@@ -471,7 +492,8 @@
   .map-legend{display:flex;gap:18px;flex-wrap:wrap;padding:0 20px 16px;font-size:11.5px;color:var(--muted);}
   .map-legend .sw{display:inline-flex;align-items:center;gap:6px;}
   .map-legend .sw i{width:9px;height:9px;border-radius:50%;display:inline-block;}
-  .loc-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);}
+  .loc-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s ease;}
+  .loc-row:hover{background:var(--paper);}
   .loc-row:last-child{border-bottom:none;}
   .loc-row .lr-main{min-width:0;}
   .loc-row .lr-name{font-size:13px;font-weight:700;display:flex;align-items:center;}
@@ -721,7 +743,10 @@
         <div class="sub" id="topbarSub">RheinMain Technical Services GmbH</div>
       </div>
       <div class="topbar-right">
-        <div class="period">August 2026 ▾</div>
+        <div class="period-wrap" id="periodWrap">
+          <button class="period" id="periodBtn" type="button" aria-haspopup="listbox" aria-expanded="false">August 2026 ▾</button>
+          <div class="period-menu" id="periodMenu" role="listbox" hidden></div>
+        </div>
         <div class="who">
           <div><div class="name">RheinMain Technical Services</div><div class="org">86 vehicles · Fr / Wi / Mz / Da / Ha</div></div>
           <div class="avatar">RM</div>
@@ -734,27 +759,27 @@
       <div class="insight-bar">
         <div>
           <div class="tag">✦ AI Insight</div>
-          <h3>12.1% of last month's fleet mileage created no additional customer value.</h3>
+          <h3 id="insightHeadline">12.1% of last month's fleet mileage created no additional customer value.</h3>
           <div class="sub" style="color:#9FB0A7;font-size:12.5px;margin-top:6px;">Moveless identified 43 optimization opportunities across 86 vehicles.</div>
         </div>
-        <div class="delta">
-          <div class="dl">Waste Rate vs. last month</div>
-          <div class="dv">14.3% → 12.1%<br><span style="font-size:11px;color:#9FB0A7;">↓ 2.2 percentage points</span></div>
+        <div class="delta" id="deltaBox">
+          <div class="dl" id="deltaLabel">Waste Rate vs. last month</div>
+          <div class="dv" id="deltaValue">14.3% → 12.1%<br><span style="font-size:11px;color:#9FB0A7;">↓ 2.2 percentage points</span></div>
         </div>
       </div>
 
       <div class="kpi-row">
-        <div class="kpi"><div class="l">Total distance</div><div class="v">62,480<span class="unit">km</span></div></div>
-        <div class="kpi"><div class="l">Necessary mileage</div><div class="v">54,910<span class="unit">km</span></div></div>
-        <div class="kpi accent"><div class="l">Avoidable mileage</div><div class="v">7,570<span class="unit">km</span></div></div>
-        <div class="kpi accent"><div class="l">Mobility Waste Rate™</div><div class="v">12.1<span class="unit">%</span></div></div>
-        <div class="kpi accent"><div class="l">Avoidable cost</div><div class="v">€6,940</div></div>
-        <div class="kpi"><div class="l">Avoidable CO₂</div><div class="v">1.9<span class="unit">t</span></div></div>
+        <div class="kpi"><div class="l">Total distance</div><div class="v" id="kpiTotal">62,480<span class="unit">km</span></div></div>
+        <div class="kpi"><div class="l">Necessary mileage</div><div class="v" id="kpiNecessary">54,910<span class="unit">km</span></div></div>
+        <div class="kpi accent"><div class="l">Avoidable mileage</div><div class="v" id="kpiAvoidable">7,570<span class="unit">km</span></div></div>
+        <div class="kpi accent"><div class="l">Mobility Waste Rate™</div><div class="v" id="kpiWasteRate">12.1<span class="unit">%</span></div></div>
+        <div class="kpi accent"><div class="l">Avoidable cost</div><div class="v" id="kpiCost">€6,940</div></div>
+        <div class="kpi"><div class="l">Avoidable CO₂</div><div class="v" id="kpiCo2">1.9<span class="unit">t</span></div></div>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <div class="card-head"><div><h3>Total vs. avoidable mileage</h3><div class="hint">Last 6 months, all 86 vehicles</div></div></div>
+          <div class="card-head"><div><h3>Total vs. avoidable mileage</h3><div class="hint">Last 6 months, all 86 vehicles — selected month highlighted</div></div></div>
           <div class="barchart"><svg id="overviewChart" viewBox="0 0 560 200" preserveAspectRatio="none"></svg></div>
           <div class="chart-legend">
             <span class="sw"><i style="background:var(--ink);"></i>Total mileage</span>
@@ -765,10 +790,10 @@
           <div class="card-head"><div><h3>Mobility Waste Rate™</h3><div class="hint">Avoidable ÷ total mileage × 100</div></div></div>
           <p class="comp-note">The share of fleet mileage that could have been avoided without reducing customer service levels.</p>
           <div class="stackbar">
-            <div class="stackrow"><span>Necessary mileage</span><span class="n">87.9%</span></div>
-            <div class="track necessary"><i style="width:87.9%;"></i></div>
-            <div class="stackrow"><span>Avoidable mileage</span><span class="n" style="color:var(--rust);">12.1%</span></div>
-            <div class="track avoidable"><i style="width:12.1%;"></i></div>
+            <div class="stackrow"><span>Necessary mileage</span><span class="n" id="stackNecessaryPct">87.9%</span></div>
+            <div class="track necessary"><i id="trackNecessary" style="width:87.9%;"></i></div>
+            <div class="stackrow"><span>Avoidable mileage</span><span class="n" id="stackAvoidPct" style="color:var(--rust);">12.1%</span></div>
+            <div class="track avoidable"><i id="trackAvoidable" style="width:12.1%;"></i></div>
           </div>
         </div>
       </div>
@@ -900,11 +925,13 @@
           </div>
           <div class="fleetmap" id="fleetMap"></div>
           <div class="map-legend">
-            <span class="sw"><i style="background:var(--moss);"></i>Technician</span>
+            <span class="sw"><i style="background:var(--moss);"></i>Available</span>
+            <span class="sw"><i style="background:var(--muted-2);"></i>On job</span>
+            <span class="sw"><i style="background:#8A6A1F;"></i>En route</span>
             <span class="sw"><i style="background:var(--rust);"></i>Job destination</span>
             <span class="sw"><i style="background:var(--ink);border-radius:2px;"></i>Depot</span>
           </div>
-          <div class="foot-note">Illustrative city map of the Frankfurt metro area, not to scale. Technician positions are simulated for this demo and drift automatically every few seconds. Use the map links on each pin or row for real turn-by-turn navigation.</div>
+          <div class="foot-note">Illustrative city map of the Frankfurt metro area, not to scale. Technician positions are simulated for this demo and drift automatically every few seconds. A solid connector line means the technician is on that job; a dashed line means they're en route to it. Click any pin or list row for details, and use the map links for real turn-by-turn navigation.</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:16px;">
           <div class="card">
@@ -1166,30 +1193,101 @@
     n.addEventListener('click', function(){ showSection(n.dataset.target); });
   });
 
-  /* ---------- overview bar chart ---------- */
+  /* ---------- overview bar chart + period switcher ---------- */
   var months=[
-    {m:'Mar',total:58200,avoid:9100},
-    {m:'Apr',total:60100,avoid:8400},
-    {m:'May',total:61300,avoid:8900},
-    {m:'Jun',total:59800,avoid:7900},
-    {m:'Jul',total:61900,avoid:8200},
-    {m:'Aug',total:62480,avoid:7570}
+    {m:'Mar',label:'March 2026',total:58200,avoid:9100},
+    {m:'Apr',label:'April 2026',total:60100,avoid:8400},
+    {m:'May',label:'May 2026',total:61300,avoid:8900},
+    {m:'Jun',label:'June 2026',total:59800,avoid:7900},
+    {m:'Jul',label:'July 2026',total:61900,avoid:8850},
+    {m:'Aug',label:'August 2026',total:62480,avoid:7570}
   ];
-  (function(){
-    var svg=document.getElementById('overviewChart');
-    var W=560,H=170,base=190,max=65000;
-    var groupW=W/months.length, barW=16, gap=6;
+  var COST_PER_AVOID_KM = 6940/7570;
+  var CO2_PER_AVOID_KM = 1.9/7570;
+  var selectedMonthIdx = months.length-1;
+
+  var ovSvg=document.getElementById('overviewChart');
+  var OV_W=560, OV_H=170, OV_BASE=190, OV_MAX=65000;
+  var OV_GROUP_W=OV_W/months.length, OV_BARW=16, OV_GAP=6;
+  function renderOverviewChart(selIdx){
     var html='';
     months.forEach(function(d,i){
-      var gx=i*groupW+groupW/2;
-      var th=(d.total/max)*H, ah=(d.avoid/max)*H;
-      var x1=gx-barW-gap/2, x2=gx+gap/2;
-      html+='<rect x="'+x1+'" y="'+(base-th)+'" width="'+barW+'" height="'+th+'" fill="var(--ink)" opacity="0.14" rx="1"></rect>';
-      html+='<rect x="'+x2+'" y="'+(base-ah)+'" width="'+barW+'" height="'+ah+'" fill="var(--rust)" rx="1"></rect>';
-      html+='<text x="'+gx+'" y="'+(base+16)+'" font-family="IBM Plex Mono" font-size="10" fill="var(--muted-2)" text-anchor="middle">'+d.m+'</text>';
+      var gx=i*OV_GROUP_W+OV_GROUP_W/2;
+      var th=(d.total/OV_MAX)*OV_H, ah=(d.avoid/OV_MAX)*OV_H;
+      var x1=gx-OV_BARW-OV_GAP/2, x2=gx+OV_GAP/2;
+      if(i===selIdx){
+        html+='<rect x="'+(x1-6)+'" y="4" width="'+(OV_BARW*2+OV_GAP+12)+'" height="'+(OV_BASE-2)+'" fill="var(--moss)" opacity="0.08" rx="4"></rect>';
+      }
+      html+='<rect x="'+x1+'" y="'+(OV_BASE-th)+'" width="'+OV_BARW+'" height="'+th+'" fill="var(--ink)" opacity="0.14" rx="1"></rect>';
+      html+='<rect x="'+x2+'" y="'+(OV_BASE-ah)+'" width="'+OV_BARW+'" height="'+ah+'" fill="var(--rust)" rx="1"></rect>';
+      html+='<text x="'+gx+'" y="'+(OV_BASE+16)+'" font-family="IBM Plex Mono" font-size="10" font-weight="'+(i===selIdx?'700':'400')+'" fill="'+(i===selIdx?'var(--moss-ink)':'var(--muted-2)')+'" text-anchor="middle">'+d.m+'</text>';
     });
-    svg.innerHTML=html;
+    ovSvg.innerHTML=html;
+  }
+
+  function applyPeriod(idx){
+    selectedMonthIdx=idx;
+    var d=months[idx];
+    var necessary=d.total-d.avoid;
+    var rate=d.avoid/d.total*100;
+    var necPct=100-rate;
+    var cost=Math.round(d.avoid*COST_PER_AVOID_KM);
+    var co2=d.avoid*CO2_PER_AVOID_KM;
+
+    document.getElementById('periodBtn').textContent=d.label+' ▾';
+    document.getElementById('kpiTotal').innerHTML=fmt(d.total)+'<span class="unit">km</span>';
+    document.getElementById('kpiNecessary').innerHTML=fmt(necessary)+'<span class="unit">km</span>';
+    document.getElementById('kpiAvoidable').innerHTML=fmt(d.avoid)+'<span class="unit">km</span>';
+    document.getElementById('kpiWasteRate').innerHTML=fmt1(rate)+'<span class="unit">%</span>';
+    document.getElementById('kpiCost').textContent='€'+fmt(cost);
+    document.getElementById('kpiCo2').innerHTML=fmt1(co2)+'<span class="unit">t</span>';
+    document.getElementById('stackNecessaryPct').textContent=fmt1(necPct)+'%';
+    document.getElementById('stackAvoidPct').textContent=fmt1(rate)+'%';
+    document.getElementById('trackNecessary').style.width=necPct+'%';
+    document.getElementById('trackAvoidable').style.width=rate+'%';
+    document.getElementById('insightHeadline').textContent=fmt1(rate)+'% of '+d.label+"'s fleet mileage created no additional customer value.";
+
+    if(idx>0){
+      var prev=months[idx-1];
+      var prevRate=prev.avoid/prev.total*100;
+      var diff=prevRate-rate;
+      document.getElementById('deltaBox').hidden=false;
+      document.getElementById('deltaLabel').textContent='Waste Rate vs. '+prev.m;
+      document.getElementById('deltaValue').innerHTML=fmt1(prevRate)+'% → '+fmt1(rate)+'%<br><span style="font-size:11px;color:#9FB0A7;">'+(diff>=0?'↓ ':'↑ ')+fmt1(Math.abs(diff))+' percentage points</span>';
+    } else {
+      document.getElementById('deltaBox').hidden=true;
+    }
+
+    renderOverviewChart(idx);
+    document.querySelectorAll('.period-menu button').forEach(function(b){
+      b.classList.toggle('active', b.dataset.idx==idx);
+    });
+  }
+
+  (function(){
+    var menu=document.getElementById('periodMenu'), btn=document.getElementById('periodBtn');
+    var html='';
+    months.forEach(function(d,i){
+      html+='<button type="button" data-idx="'+i+'"><span>'+d.label+'</span><span class="chk">✓</span></button>';
+    });
+    menu.innerHTML=html;
+    function closeMenu(){ menu.hidden=true; btn.setAttribute('aria-expanded','false'); }
+    function openMenu(){ menu.hidden=false; btn.setAttribute('aria-expanded','true'); }
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      if(menu.hidden) openMenu(); else closeMenu();
+    });
+    menu.querySelectorAll('button').forEach(function(b){
+      b.addEventListener('click', function(e){
+        e.stopPropagation();
+        applyPeriod(parseInt(b.dataset.idx,10));
+        closeMenu();
+      });
+    });
+    document.addEventListener('click', closeMenu);
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeMenu(); });
   })();
+  applyPeriod(selectedMonthIdx);
 
   /* ---------- AI recommendations ---------- */
   var recs=[
@@ -1286,15 +1384,16 @@
   var DEPOT = {name:'Central Depot', role:'Innenstadt · dispatch base', lat:50.1180, lng:8.6700, x:72.22, y:42.67, short:'Depot'};
   var technicians = [
     {name:'Jonas Becker',  role:'HVAC Level 2', district:'Bockenheim',    status:'Available', short:'Jonas B.'},
-    {name:'Mara Vogt',     role:'Electrical',   district:'Westend',       status:'On job',     short:'Mara V.'},
+    {name:'Mara Vogt',     role:'Electrical',   district:'Westend',       status:'On job',     short:'Mara V.',  assignedDest:'Job #4821 · Frankfurt-West'},
     {name:'Elif Yildiz',   role:'Plumbing',     district:'Nordend',       status:'Available', short:'Elif Y.'},
-    {name:'Kevin Wagner',  role:'HVAC Level 1', district:'Ostend',        status:'On job',     short:'Kevin W.'},
-    {name:'Nina Schuster', role:'Electrical',   district:'Sachsenhausen', status:'En route',   short:'Nina S.'},
+    {name:'Kevin Wagner',  role:'HVAC Level 1', district:'Ostend',        status:'On job',     short:'Kevin W.', assignedDest:'Ostend Hafenpark'},
+    {name:'Nina Schuster', role:'Electrical',   district:'Sachsenhausen', status:'En route',   short:'Nina S.',  assignedDest:'Sachsenhausen Süd'},
     {name:'Tobias Lang',   role:'HVAC Level 2', district:'Niederrad',     status:'Available', short:'Tobias L.'},
-    {name:'Michael Roth',  role:'Plumbing',     district:'Höchst',        status:'On job',     short:'Michael R.'},
-    {name:'Julia Frank',   role:'HVAC Level 1', district:'Bornheim',      status:'En route',   short:'Julia F.'},
+    {name:'Michael Roth',  role:'Plumbing',     district:'Höchst',        status:'On job',     short:'Michael R.', assignedDest:'Höchst Industriepark'},
+    {name:'Julia Frank',   role:'HVAC Level 1', district:'Bornheim',      status:'En route',   short:'Julia F.', assignedDest:'Nordend cluster'},
     {name:'Paul Dietrich', role:'Electrical',   district:'Gallus',        status:'Available', short:'Paul D.'}
   ];
+  function statusSlug(s){ return s==='On job'?'onjob':(s==='En route'?'enroute':'available'); }
   technicians.forEach(function(t){
     var d=districtOf(t.district);
     t.lat=d.lat; t.lng=d.lng; t.homeX=d.x; t.homeY=d.y; t.x=d.x; t.y=d.y;
@@ -1307,6 +1406,19 @@
     {name:'Höchst Industriepark', addr:'Route consolidation · 3 vehicles', lat:50.0980, lng:8.5500, x:5.56, y:69.33, short:'Höchst'}
   ];
   var zoneLabels = districts.map(function(d){ return {t:d.t.toUpperCase(), x:d.x, y:d.y}; });
+
+  function buildConnectors(){
+    var lines='';
+    technicians.forEach(function(t){
+      if(!t.assignedDest) return;
+      var dest=destinations.find(function(x){return x.name===t.assignedDest;});
+      if(!dest) return;
+      var dashed = t.status==='En route';
+      lines+='<line id="conn-'+encodeURIComponent(t.name)+'" x1="'+t.x+'" y1="'+t.y+'" x2="'+dest.x+'" y2="'+dest.y+'" '+
+        'stroke="var(--ink)" stroke-width="0.45" opacity="0.3"'+(dashed?' stroke-dasharray="1.6 1.6"':'')+'/>';
+    });
+    return '<svg class="connectors" id="mapConnectors" viewBox="0 0 100 100" preserveAspectRatio="none">'+lines+'</svg>';
+  }
 
   function buildBasemap(){
     var roads='';
@@ -1355,12 +1467,13 @@
     popup.querySelector('.mp-close').addEventListener('click', function(e){ e.stopPropagation(); closeMapPopups(); });
   }
   function buildPin(d, kind){
-    return '<div class="map-pin '+kind+'" style="left:'+d.x+'%;top:'+d.y+'%;" data-kind="'+kind+'" data-name="'+d.name+'">'+
+    var statusClass = kind==='tech' ? (' status-'+statusSlug(d.status)) : '';
+    return '<div class="map-pin '+kind+statusClass+'" style="left:'+d.x+'%;top:'+d.y+'%;" data-kind="'+kind+'" data-name="'+d.name+'">'+
       '<div class="dot"></div><div class="lbl">'+d.short+'</div>'+
     '</div>';
   }
   function renderMap(){
-    var html=buildBasemap();
+    var html=buildBasemap()+buildConnectors();
     zoneLabels.forEach(function(z){ html+='<div class="zone-label" style="left:'+z.x+'%;top:'+z.y+'%;">'+z.t+'</div>'; });
     html+=buildPin(DEPOT,'depot');
     technicians.forEach(function(t){ html+=buildPin(t,'tech'); });
@@ -1380,6 +1493,12 @@
     fleetMapEl.addEventListener('click', closeMapPopups);
   }
   renderMap();
+  function focusMapPin(kind, name){
+    var d = kind==='depot' ? DEPOT : (kind==='tech' ? technicians.find(function(x){return x.name===name;}) : destinations.find(function(x){return x.name===name;}));
+    if(!d) return;
+    openMapPopup(d, kind);
+    fleetMapEl.scrollIntoView({block:'nearest', behavior:'smooth'});
+  }
 
   /* live-simulate technician GPS drift: a bounded random walk around each home district */
   var lastMapTick = Date.now();
@@ -1395,6 +1514,10 @@
       t.x=nx; t.y=ny;
       var pin=fleetMapEl.querySelector('.map-pin.tech[data-name="'+t.name+'"]');
       if(pin){ pin.style.left=nx+'%'; pin.style.top=ny+'%'; }
+      if(t.assignedDest){
+        var conn=document.getElementById('conn-'+encodeURIComponent(t.name));
+        if(conn){ conn.setAttribute('x1',nx); conn.setAttribute('y1',ny); }
+      }
     });
     lastMapTick = Date.now();
   }
@@ -1407,22 +1530,28 @@
 
   (function(){
     var wrap=document.getElementById('techList'), html='';
-    html+='<div class="loc-row"><div class="lr-main"><div class="lr-name"><span class="status-dot" style="background:var(--ink);"></span>'+DEPOT.name+'</div>'+
+    html+='<div class="loc-row" data-kind="depot" data-name="'+DEPOT.name+'"><div class="lr-main"><div class="lr-name"><span class="status-dot" style="background:var(--ink);"></span>'+DEPOT.name+'</div>'+
       '<div class="lr-sub">'+DEPOT.role+'</div></div>'+mapLinksInline(DEPOT)+'</div>';
     technicians.forEach(function(t){
       var dotColor = t.status==='Available' ? 'var(--moss)' : (t.status==='On job' ? 'var(--muted-2)' : '#8A6A1F');
-      html+='<div class="loc-row"><div class="lr-main"><div class="lr-name"><span class="status-dot" style="background:'+dotColor+';"></span>'+t.name+'</div>'+
-        '<div class="lr-sub">'+t.district+' · '+t.role+' · '+t.status+'</div></div>'+mapLinksInline(t)+'</div>';
+      html+='<div class="loc-row" data-kind="tech" data-name="'+t.name+'"><div class="lr-main"><div class="lr-name"><span class="status-dot" style="background:'+dotColor+';"></span>'+t.name+'</div>'+
+        '<div class="lr-sub">'+t.district+' · '+t.role+' · '+t.status+(t.assignedDest?' → '+t.assignedDest.split(' · ')[0]:'')+'</div></div>'+mapLinksInline(t)+'</div>';
     });
     wrap.innerHTML=html;
+    wrap.querySelectorAll('.loc-row').forEach(function(row){
+      row.addEventListener('click', function(){ focusMapPin(row.dataset.kind, row.dataset.name); });
+    });
   })();
   (function(){
     var wrap=document.getElementById('destList'), html='';
     destinations.forEach(function(d){
-      html+='<div class="loc-row"><div class="lr-main"><div class="lr-name"><span class="status-dot" style="background:var(--rust);"></span>'+d.name+'</div>'+
+      html+='<div class="loc-row" data-kind="dest" data-name="'+d.name+'"><div class="lr-main"><div class="lr-name"><span class="status-dot" style="background:var(--rust);"></span>'+d.name+'</div>'+
         '<div class="lr-sub">'+d.addr+'</div></div>'+mapLinksInline(d)+'</div>';
     });
     wrap.innerHTML=html;
+    wrap.querySelectorAll('.loc-row').forEach(function(row){
+      row.addEventListener('click', function(){ focusMapPin(row.dataset.kind, row.dataset.name); });
+    });
   })();
 
   /* ---------- simulator ---------- */
