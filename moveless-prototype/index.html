@@ -651,15 +651,28 @@
   .ready-bar .ric{font-size:16px;}
   .ready-bar .rl{font-size:13px;font-weight:700;}
   .ready-bar .rs{font-size:11.5px;color:var(--muted);margin-top:2px;}
-  .ready-track{flex:1;height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-left:12px;}
-  .ready-track > i{display:block;height:100%;width:22%;background:var(--moss);}
+  .ready-track{flex:1;height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin-left:12px;transition:none;}
+  .ready-track > i{display:block;height:100%;width:22%;background:var(--moss);transition:width .4s ease;}
 
   .integrations{padding:20px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;}
-  .integrations .il{font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-right:6px;}
+  .integrations .il{font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-right:6px;flex:0 0 100%;margin-bottom:2px;}
   .int-chip{
     font-family:var(--font-mono);font-size:12px;font-weight:600;border:1px solid var(--line);
-    border-radius:4px;padding:7px 12px;background:var(--paper);
+    border-radius:4px;padding:6px 12px 6px 6px;background:var(--paper);color:var(--text);
+    cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+    transition:border-color .15s ease, background .15s ease, color .15s ease;
   }
+  .int-chip:hover{border-color:var(--moss);}
+  .int-chip .ic-mono{
+    width:19px;height:19px;border-radius:2px;background:var(--ink);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex:none;
+  }
+  .int-chip .ic-status{font-size:11px;color:var(--muted-2);}
+  .int-chip.connecting{border-color:#8A6A1F;}
+  .int-chip.connecting .ic-status{color:#8A6A1F;}
+  .int-chip.connected{border-color:var(--moss);background:var(--moss-soft);color:var(--moss-ink);}
+  .int-chip.connected .ic-mono{background:var(--moss-ink);}
+  .int-chip.connected .ic-status{color:var(--moss-ink);}
 
   .toast{
     position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
@@ -1112,12 +1125,11 @@
       <div class="upload-grid" id="uploadGrid"></div>
       <div class="card ready-bar">
         <span class="ric">⏱</span>
-        <div><div class="rl" id="readyLabel">Analysis ready in &lt; 10 minutes</div><div class="rs">No backend setup or IT project required.</div></div>
+        <div><div class="rl" id="readyLabel">Analysis ready in &lt; 10 minutes</div><div class="rs" id="readySub">No backend setup or IT project required.</div></div>
         <div class="ready-track"><i id="readyFill"></i></div>
       </div>
-      <div class="card integrations" style="margin-top:16px;">
-        <span class="il">⚙ Works with the tools you already run</span>
-        <span class="int-chip">SAP</span><span class="int-chip">Salesforce</span><span class="int-chip">FleetComplete</span><span class="int-chip">Geotab</span><span class="int-chip">Webfleet</span>
+      <div class="card integrations" style="margin-top:16px;" id="integrationsCard">
+        <span class="il">⚙ Works with the tools you already run — click to connect</span>
       </div>
     </section>
   </main>
@@ -1681,13 +1693,39 @@
     wrap.innerHTML=html;
   })();
 
-  /* ---------- data sources uploads ---------- */
+  /* ---------- data sources: uploads + integrations ---------- */
   var sources=[
     {ic:'⇧',t:'Fleet CSV',d:'Vehicle roster, depots, and capabilities.'},
     {ic:'⇧',t:'Service job export',d:'Job history with location, duration, and outcome.'},
     {ic:'⇧',t:'Telematics data',d:'GPS traces, routes, and odometer readings.'},
     {ic:'⇧',t:'ERP / scheduling export',d:'Appointments, time windows, and technician rosters.'}
   ];
+  var integrations=[
+    {id:'sap', name:'SAP', mono:'SA', detail:'ERP · vehicle master & cost centers'},
+    {id:'salesforce', name:'Salesforce', mono:'SF', detail:'CRM · customer sites & service jobs'},
+    {id:'fleetcomplete', name:'FleetComplete', mono:'FC', detail:'Telematics · GPS & odometer'},
+    {id:'geotab', name:'Geotab', mono:'GT', detail:'Telematics · GPS & trip data'},
+    {id:'webfleet', name:'Webfleet', mono:'WF', detail:'Scheduling · technician rosters'}
+  ];
+  var TOTAL_SOURCES = sources.length + integrations.length;
+  function updateReadiness(){
+    var uploaded=document.querySelectorAll('.upload-card.queued').length;
+    var connected=document.querySelectorAll('.int-chip.connected').length;
+    var done=uploaded+connected;
+    var pct=Math.round(22 + (done/TOTAL_SOURCES)*78);
+    document.getElementById('readyFill').style.width=pct+'%';
+    var label=document.getElementById('readyLabel'), sub=document.getElementById('readySub');
+    if(done===0){
+      label.textContent='Analysis ready in < 10 minutes';
+      sub.textContent='No backend setup or IT project required.';
+    } else if(done>=TOTAL_SOURCES){
+      label.textContent='All sources connected — analysis is live';
+      sub.textContent='Moveless is now reading from all '+TOTAL_SOURCES+' connected sources.';
+    } else {
+      label.textContent='Analysis ready in < 10 minutes';
+      sub.textContent=done+' of '+TOTAL_SOURCES+' sources connected.';
+    }
+  }
   (function(){
     var wrap=document.getElementById('uploadGrid'), html='';
     sources.forEach(function(s,i){
@@ -1700,11 +1738,42 @@
         card.classList.add('queued');
         card.querySelector('.ua').textContent='✓ Queued for analysis';
         showToast('Demo file added to the analysis queue');
-        var n=document.querySelectorAll('.upload-card.queued').length;
-        document.getElementById('readyFill').style.width=Math.min(22+n*19,100)+'%';
+        updateReadiness();
       });
     });
   })();
+  (function(){
+    var wrap=document.getElementById('integrationsCard'), html='';
+    integrations.forEach(function(it){
+      html+='<button type="button" class="int-chip" data-id="'+it.id+'">'+
+        '<span class="ic-mono">'+it.mono+'</span><span class="ic-name">'+it.name+'</span><span class="ic-status">Connect</span>'+
+      '</button>';
+    });
+    wrap.insertAdjacentHTML('beforeend', html);
+    wrap.querySelectorAll('.int-chip').forEach(function(chip){
+      var it=integrations.find(function(x){return x.id===chip.dataset.id;});
+      chip.addEventListener('click', function(){
+        if(chip.classList.contains('connecting')) return;
+        if(chip.classList.contains('connected')){
+          chip.classList.remove('connected');
+          chip.querySelector('.ic-status').textContent='Connect';
+          showToast(it.name+' disconnected');
+          updateReadiness();
+          return;
+        }
+        chip.classList.add('connecting');
+        chip.querySelector('.ic-status').textContent='Connecting…';
+        setTimeout(function(){
+          chip.classList.remove('connecting');
+          chip.classList.add('connected');
+          chip.querySelector('.ic-status').textContent='✓ Connected';
+          showToast(it.name+' connected — '+it.detail);
+          updateReadiness();
+        }, 900);
+      });
+    });
+  })();
+  updateReadiness();
 
 })();
 </script>
