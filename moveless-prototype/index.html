@@ -550,6 +550,13 @@
   .plan ul{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:9px;}
   .plan li{font-size:12.8px;display:flex;align-items:center;gap:8px;}
   .plan li::before{content:"✓";color:var(--moss);font-weight:700;}
+  .plan .pvar{font-family:var(--font-mono);font-size:14px;font-weight:600;color:var(--muted);margin-top:4px;}
+  .plan .pvar b{color:var(--text);}
+  .plan .psetup{font-size:11.5px;color:var(--muted-2);margin-top:8px;}
+  .plan .pstats{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;}
+  .plan .pstats li{display:flex;justify-content:space-between;align-items:baseline;font-size:11.5px;color:var(--muted);}
+  .plan .pstats li::before{content:none;}
+  .plan .pstats li b{font-family:var(--font-mono);font-size:13px;color:var(--text);}
 
   /* data sources */
   .upload-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
@@ -912,41 +919,87 @@
     <!-- BUSINESS VALUE -->
     <section class="app-section section" id="sec-value" hidden>
       <div class="section-intro">
-        <div class="eyebrow" style="color:var(--moss-ink);">THE ROI CASE FOR RHEINMAIN TECHNICAL SERVICES GMBH</div>
+        <div class="eyebrow" style="color:var(--moss-ink);">AUS DEM MOVELESS-FINANZMODELL</div>
         <h1>Business Value &amp; Pricing</h1>
-        <p>Weniger Kilometer finanzieren Moveless — ROI-Rechnung und gestaffelte Preismodelle.</p>
+        <p>Kundennutzen, Preisstufen und Kapitalbedarf — direkt aus dem Finanzmodell, nicht geschätzt.</p>
       </div>
       <div class="roi-row">
         <div class="card roi-card">
-          <div class="rl">Fleet</div><div class="rv">86 <span style="font-size:14px;color:var(--muted);">Fahrzeuge</span></div>
-          <div class="r2">Jährliche Kilometer</div><div class="r2v">750.000 km</div>
+          <div class="rl">Gesamteinsparung pro Fahrzeug / Jahr</div><div class="rv">€3.577,50</div>
+          <div class="r2">davon Fahrzeugkosten (2.700 km à €0,45)</div><div class="r2v">€1.215,00</div>
+          <div class="r2">davon Personalkosten (67,5 Std. gespart)</div><div class="r2v">€2.362,50</div>
+          <div class="r2">CO₂-Einsparung (Scope 1)</div><div class="r2v accent">0,459 t</div>
         </div>
         <div class="card roi-card">
-          <div class="rl">Geschätzte vermeidbare Mobilität</div><div class="rv accent">8–12 %</div>
-          <div class="r2">Potenzielle jährliche Ersparnis</div><div class="r2v accent">€58.000–€87.000</div>
+          <div class="rl">Kunden-ROI (Professional-Tarif)</div><div class="rv" style="color:var(--moss-ink);">2,6×</div>
+          <div class="r2">Amortisationszeit</div><div class="r2v">≈ 4,6 Tage</div>
+          <div class="r2">Value Capture (unser Anteil am Nutzen)</div><div class="r2v">37,9 %</div>
+          <div class="roiTag">↗ Selbst bei nur 5 % vermeidbaren km bleibt der ROI &gt; 2,5×</div>
         </div>
         <div class="card roi-card">
-          <div class="rl">Moveless Jahreskosten</div><div class="rv">€599<span style="font-size:14px;color:var(--muted);">/Monat · Growth</span></div>
-          <div class="roiTag">↗ 8,1×–12,1× geschätzter ROI</div>
+          <div class="rl">Benötigte Finanzierung (20 % Puffer)</div><div class="rv accent">€677.015</div>
+          <div class="r2">Tiefster Liquiditätsstand</div><div class="r2v">€85.821</div>
+          <div class="r2">Erstes profitables Quartal</div><div class="r2v">Jahr 2, Q3</div>
         </div>
       </div>
-      <h3 style="font-size:14.5px;margin-top:30px;">Pläne, die mit deiner Flotte skalieren</h3>
+
+      <h3 style="font-size:14.5px;margin-top:30px;">Preisstufen — degressiv nach Flottengröße</h3>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:4px;max-width:70ch;">Grundgebühr deckt die Kosten pro Kunde, die Fahrzeuggebühr die Kosten pro Fahrzeug. Größere Flotten zahlen pro Fahrzeug weniger, weil die Grenzkosten sinken — der volle Funktionsumfang (Analytics, AI Recommendations, Simulator, CO₂-Reporting) gilt für alle Stufen.</p>
       <div class="plans">
         <div class="plan">
-          <div class="pname">Starter</div><div class="prange">30–75 Fahrzeuge</div>
-          <div class="pprice">€299<span>/Monat</span></div>
-          <ul><li>Mobility Waste Analytics</li><li>AI Recommendations</li><li>CO₂ Impact</li><li>Monatliche Reports</li></ul>
+          <div class="pname">Starter</div><div class="prange">1–5 Fahrzeuge</div>
+          <div class="pprice">€100<span>/Monat Grundgebühr</span></div>
+          <div class="pvar">+ <b>€15</b> pro Fahrzeug / Monat</div>
+          <div class="psetup">Setup-Fee €2.000 einmalig</div>
+          <ul class="pstats">
+            <li><span>Beispiel-Flotte</span><b>4,3 Fzg.</b></li>
+            <li><span>Jahreskosten Kunde</span><b>€5.934</b></li>
+            <li><span>Kunden-ROI</span><b>2,6×</b></li>
+            <li><span>Amortisation</span><b>≈ 6,4 Tage</b></li>
+          </ul>
         </div>
-        <div class="plan popular"><span class="pop-badge">Am beliebtesten</span>
-          <div class="pname">Growth</div><div class="prange">76–150 Fahrzeuge</div>
-          <div class="pprice">€599<span>/Monat</span></div>
-          <ul><li>Mobility Waste Analytics</li><li>AI Recommendations</li><li>CO₂ Impact</li><li>Monatliche Reports</li><li>Optimization Simulator</li></ul>
+        <div class="plan popular"><span class="pop-badge">Standardtarif</span>
+          <div class="pname">Professional</div><div class="prange">6–20 Fahrzeuge</div>
+          <div class="pprice">€100<span>/Monat Grundgebühr</span></div>
+          <div class="pvar">+ <b>€13</b> pro Fahrzeug / Monat</div>
+          <div class="psetup">Setup-Fee €5.000 einmalig</div>
+          <ul class="pstats">
+            <li><span>Beispiel-Flotte</span><b>10 Fzg.</b></li>
+            <li><span>Jahreskosten Kunde</span><b>€2.760</b></li>
+            <li><span>Kunden-ROI</span><b>2,6×</b></li>
+            <li><span>Amortisation</span><b>≈ 4,6 Tage</b></li>
+          </ul>
         </div>
         <div class="plan">
-          <div class="pname">Scale</div><div class="prange">151–300 Fahrzeuge</div>
-          <div class="pprice">€999<span>/Monat</span></div>
-          <ul><li>Mobility Waste Analytics</li><li>AI Recommendations</li><li>CO₂ Impact</li><li>Monatliche Reports</li><li>Optimization Simulator</li><li>Priority Support</li></ul>
+          <div class="pname">Enterprise</div><div class="prange">20+ Fahrzeuge</div>
+          <div class="pprice">€100<span>/Monat Grundgebühr</span></div>
+          <div class="pvar">+ <b>€10</b> pro Fahrzeug / Monat</div>
+          <div class="psetup">Setup-Fee €10.000 einmalig · Verhandlungsuntergrenze</div>
+          <ul class="pstats">
+            <li><span>Beispiel-Flotte</span><b>20 Fzg.</b></li>
+            <li><span>Jahreskosten Kunde</span><b>€3.600</b></li>
+            <li><span>Kunden-ROI</span><b>2,7×</b></li>
+            <li><span>Amortisation</span><b>≈ 4,5 Tage</b></li>
+          </ul>
         </div>
+      </div>
+
+      <div class="card" style="margin-top:24px;">
+        <div class="card-head"><div><h3>3-Jahres-Forecast — Unternehmenssicht</h3><div class="hint">Bottom-up: ca. 10 Vertragsabschlüsse pro Vertriebsmitarbeiter und Jahr</div></div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th></th><th class="num-h">Jahr 1</th><th class="num-h">Jahr 2</th><th class="num-h">Jahr 3</th></tr></thead>
+            <tbody>
+              <tr><td>Kunden zum Jahresende</td><td class="num">34</td><td class="num">142</td><td class="num">409</td></tr>
+              <tr><td>Fahrzeuge unter Vertrag</td><td class="num">170</td><td class="num">2.130</td><td class="num">8.180</td></tr>
+              <tr><td>Net Sales</td><td class="num">€87.300</td><td class="num">€905.100</td><td class="num">€3.275.250</td></tr>
+              <tr><td>Bruttomarge</td><td class="num">34,4 %</td><td class="num">73,8 %</td><td class="num">78,8 %</td></tr>
+              <tr><td>EBITDA</td><td class="num" style="color:var(--rust);font-weight:700;">−€396.805</td><td class="num" style="color:var(--moss-ink);font-weight:700;">€90.998</td><td class="num" style="color:var(--moss-ink);font-weight:700;">€1.681.685</td></tr>
+              <tr><td>Liquidität zum Jahresende</td><td class="num">€128.195</td><td class="num">€219.193</td><td class="num">€1.900.878</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="foot-note">Quelle: MOVELESS_Finanzmodell.xlsx, Blätter „Overview“ &amp; „Annahmen“. Break-even auf Quartalsbasis in Jahr 2 Q3; das erste vollständig profitable Geschäftsjahr ist Jahr 4.</div>
       </div>
     </section>
 
