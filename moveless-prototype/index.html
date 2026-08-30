@@ -421,6 +421,59 @@
   .waste-rate-cell{font-weight:700;}
   .table-wrap{overflow-x:auto;}
 
+  /* fleet map */
+  .map-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:16px;}
+  @media (max-width:900px){.map-grid{grid-template-columns:1fr;}}
+  .fleetmap{
+    position:relative;height:460px;margin:20px;overflow:hidden;
+    background:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:28px 28px;background-color:var(--paper);
+    border:1px solid var(--line);border-radius:4px;
+  }
+  .fleetmap .zone-label{
+    position:absolute;font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;
+    color:var(--muted-2);opacity:.6;text-transform:uppercase;pointer-events:none;
+  }
+  .map-pin{position:absolute;transform:translate(-50%,-100%);cursor:pointer;display:flex;flex-direction:column;align-items:center;z-index:2;}
+  .map-pin .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.25);}
+  .map-pin.tech .dot{background:var(--moss);}
+  .map-pin.dest .dot{background:var(--rust);}
+  .map-pin.depot .dot{background:var(--ink);border-radius:2px;width:13px;height:13px;}
+  .map-pin .lbl{
+    margin-top:4px;font-size:10px;font-weight:600;white-space:nowrap;color:var(--text);
+    background:rgba(247,245,239,.88);padding:1px 5px;border-radius:2px;
+  }
+  .map-popup{
+    position:absolute;transform:translate(-50%,calc(-100% - 16px));
+    background:var(--surface);border:1px solid var(--line);border-radius:5px;
+    padding:12px 30px 12px 14px;box-shadow:0 12px 28px rgba(0,0,0,.16);min-width:200px;z-index:6;
+  }
+  .map-popup .mp-role{font-size:10.5px;color:var(--muted);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em;}
+  .map-popup .mp-name{font-size:13.5px;font-weight:700;margin-top:3px;}
+  .map-popup .mp-addr{font-size:11.5px;color:var(--muted);margin-top:3px;}
+  .map-popup .mp-links{margin-top:10px;display:flex;flex-direction:column;gap:6px;}
+  .map-popup .mp-links a{
+    font-size:11.5px;font-weight:600;color:var(--moss-ink);display:block;
+    text-decoration:none;
+  }
+  .map-popup .mp-links a:hover{text-decoration:underline;}
+  .map-popup .mp-close{position:absolute;top:8px;right:10px;font-size:12px;color:var(--muted-2);cursor:pointer;line-height:1;}
+  .map-popup .mp-close:hover{color:var(--text);}
+  .map-legend{display:flex;gap:18px;flex-wrap:wrap;padding:0 20px 16px;font-size:11.5px;color:var(--muted);}
+  .map-legend .sw{display:inline-flex;align-items:center;gap:6px;}
+  .map-legend .sw i{width:9px;height:9px;border-radius:50%;display:inline-block;}
+  .loc-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);}
+  .loc-row:last-child{border-bottom:none;}
+  .loc-row .lr-main{min-width:0;}
+  .loc-row .lr-name{font-size:13px;font-weight:700;display:flex;align-items:center;}
+  .loc-row .lr-sub{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .loc-row .lr-links{display:flex;flex-direction:column;gap:4px;flex:none;text-align:right;}
+  .loc-row .lr-links a{font-size:11px;font-weight:600;color:var(--moss-ink);text-decoration:none;white-space:nowrap;}
+  .loc-row .lr-links a:hover{text-decoration:underline;}
+  .status-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:7px;flex:none;}
+
   /* simulator */
   .lever-list{display:flex;flex-direction:column;}
   .lever{
@@ -643,6 +696,7 @@
       <div class="navlink" data-target="overview"><span class="ic">▤</span>Overview</div>
       <div class="navlink" data-target="recs"><span class="ic">✦</span>AI Recommendations</div>
       <div class="navlink" data-target="waste"><span class="ic">◔</span>Waste Analysis</div>
+      <div class="navlink" data-target="map"><span class="ic">⌖</span>Fleet Map</div>
       <div class="navlink" data-target="sim"><span class="ic">≡</span>Simulator</div>
       <div class="navlink" data-target="copilot"><span class="ic">◈</span>AI Copilot</div>
       <div class="rail-section-label">Company</div>
@@ -819,6 +873,37 @@
               <thead><tr><th>Region</th><th class="num-h">Vehicles</th><th class="num-h">Total km</th><th class="num-h">Avoidable km</th><th class="num-h">Waste Rate</th><th class="num-h">Potential</th></tr></thead>
               <tbody id="regionTable"></tbody>
             </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLEET MAP -->
+    <section class="app-section section" id="sec-map" hidden>
+      <div class="section-intro">
+        <div class="eyebrow" style="color:var(--moss-ink);">WHERE IS THE FLEET RIGHT NOW</div>
+        <h1>Fleet Map</h1>
+        <p>Technician locations and job destinations across the service area. Click a pin for turn-by-turn directions in Google Maps or Apple Maps.</p>
+      </div>
+      <div class="map-grid">
+        <div class="card">
+          <div class="card-head"><div><h3>Live positions</h3><div class="hint">5 technicians · 5 active destinations · 1 depot</div></div></div>
+          <div class="fleetmap" id="fleetMap"></div>
+          <div class="map-legend">
+            <span class="sw"><i style="background:var(--moss);"></i>Technician</span>
+            <span class="sw"><i style="background:var(--rust);"></i>Job destination</span>
+            <span class="sw"><i style="background:var(--ink);border-radius:2px;"></i>Depot</span>
+          </div>
+          <div class="foot-note">Stylized regional view, not to scale — positions are approximate. Use the map links on each pin or row for real turn-by-turn navigation.</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card">
+            <div class="card-head"><div><h3>Technicians</h3><div class="hint">Current location &amp; status</div></div></div>
+            <div id="techList"></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><h3>Today's destinations</h3><div class="hint">Customer sites with open jobs</div></div></div>
+            <div id="destList"></div>
           </div>
         </div>
       </div>
@@ -1056,6 +1141,7 @@
       recs:['AI Recommendations','5 optimization suggestions, sorted by impact'],
       deepdive:['Service Job #4821','Frankfurt-West · Deep-Dive Analysis'],
       waste:['Waste Analysis','Categories & regions'],
+      map:['Fleet Map','Technician & destination locations'],
       sim:['Simulator','What happens if we act?'],
       copilot:['AI Copilot','Ask your fleet data in plain language'],
       sustain:['Sustainability','CO₂ reduction through avoidance'],
@@ -1169,6 +1255,103 @@
         '<td class="num waste-rate-cell" style="color:'+col+';">'+fmt1(r.rate)+'%</td><td class="num" style="color:var(--moss-ink);font-weight:700;">€'+fmt(r.save)+'</td></tr>';
     });
     tb.innerHTML=html;
+  })();
+
+  /* ---------- fleet map ---------- */
+  var DEPOT = {name:'Central Depot', role:'Frankfurt HQ · dispatch base', lat:50.1180, lng:8.6700, x:65.0, y:10.7, short:'Depot'};
+  var technicians = [
+    {name:'Daniel Krüger', role:'HVAC Level 2', region:'Hanau', status:'On job', lat:50.1268, lng:8.9153, x:95.7, y:7.7, short:'Daniel K.'},
+    {name:'Jonas Becker', role:'HVAC Level 2', region:'Frankfurt-Bockenheim', status:'Available', lat:50.1249, lng:8.6512, x:62.6, y:8.4, short:'Jonas B.'},
+    {name:'Tim Brandt', role:'Electrical', region:'Wiesbaden', status:'En route', lat:50.0782, lng:8.2398, x:11.2, y:24.0, short:'Tim B.'},
+    {name:'Lea Hoffmann', role:'Plumbing', region:'Mainz', status:'On job', lat:50.0000, lng:8.2711, x:15.1, y:50.0, short:'Lea H.'},
+    {name:'Sophie Klein', role:'HVAC Level 1', region:'Darmstadt', status:'Available', lat:49.8728, lng:8.6512, x:62.6, y:92.4, short:'Sophie K.'}
+  ];
+  var destinations = [
+    {name:'Job #4821 · Frankfurt-West', addr:'Customer site · 14:00–16:00 window', lat:50.1155, lng:8.6153, x:58.2, y:11.5, short:'Job #4821'},
+    {name:'Wiesbaden Nord cluster', addr:'11 bundled customer visits', lat:50.0850, lng:8.2550, x:13.1, y:21.7, short:'Wiesbaden N.'},
+    {name:'Mainz Altstadt', addr:'Depot-return review · 9 vehicles', lat:50.0050, lng:8.2750, x:15.6, y:48.3, short:'Mainz'},
+    {name:'Darmstadt Ost', addr:'Allocation review · 5 vehicles', lat:49.8780, lng:8.6700, x:65.0, y:90.7, short:'Darmstadt O.'},
+    {name:'Hanau Innenstadt', addr:'Route consolidation · 3 vehicles', lat:50.1300, lng:8.9200, x:96.3, y:6.7, short:'Hanau'}
+  ];
+  var zoneLabels=[
+    {t:'FRANKFURT',x:70,y:2},{t:'WIESBADEN',x:2,y:30},{t:'MAINZ',x:2,y:56},
+    {t:'DARMSTADT',x:56,y:96},{t:'HANAU',x:82,y:2}
+  ];
+
+  function gmapsUrl(lat,lng){ return 'https://www.google.com/maps?q='+lat+','+lng; }
+  function amapsUrl(lat,lng,label){ return 'https://maps.apple.com/?ll='+lat+','+lng+'&q='+encodeURIComponent(label); }
+  function mapLinksStacked(d){
+    return '<div class="mp-links">'+
+      '<a href="'+gmapsUrl(d.lat,d.lng)+'" target="_blank" rel="noopener">Open in Google Maps ↗</a>'+
+      '<a href="'+amapsUrl(d.lat,d.lng,d.name)+'" target="_blank" rel="noopener">Open in Apple Maps ↗</a>'+
+    '</div>';
+  }
+  function mapLinksInline(d){
+    return '<div class="lr-links">'+
+      '<a href="'+gmapsUrl(d.lat,d.lng)+'" target="_blank" rel="noopener">Google Maps ↗</a>'+
+      '<a href="'+amapsUrl(d.lat,d.lng,d.name)+'" target="_blank" rel="noopener">Apple Maps ↗</a>'+
+    '</div>';
+  }
+
+  var fleetMapEl = document.getElementById('fleetMap');
+  function closeMapPopups(){ fleetMapEl.querySelectorAll('.map-popup').forEach(function(p){ p.remove(); }); }
+  function openMapPopup(d, kind){
+    closeMapPopups();
+    var popup=document.createElement('div');
+    popup.className='map-popup';
+    popup.style.left=d.x+'%'; popup.style.top=d.y+'%';
+    popup.innerHTML='<span class="mp-close">✕</span>'+
+      '<div class="mp-role">'+(kind==='tech'?(d.region+' · '+d.status):(kind==='depot'?'Depot':'Destination'))+'</div>'+
+      '<div class="mp-name">'+d.name+'</div>'+
+      '<div class="mp-addr">'+(kind==='tech'?d.role:(kind==='depot'?d.role:d.addr))+'</div>'+
+      mapLinksStacked(d);
+    fleetMapEl.appendChild(popup);
+    popup.querySelector('.mp-close').addEventListener('click', function(e){ e.stopPropagation(); closeMapPopups(); });
+  }
+  function buildPin(d, kind){
+    return '<div class="map-pin '+kind+'" style="left:'+d.x+'%;top:'+d.y+'%;" data-kind="'+kind+'" data-name="'+d.name+'">'+
+      '<div class="dot"></div><div class="lbl">'+d.short+'</div>'+
+    '</div>';
+  }
+  (function(){
+    var html='';
+    zoneLabels.forEach(function(z){ html+='<div class="zone-label" style="left:'+z.x+'%;top:'+z.y+'%;">'+z.t+'</div>'; });
+    html+=buildPin(DEPOT,'depot');
+    technicians.forEach(function(t){ html+=buildPin(t,'tech'); });
+    destinations.forEach(function(d){ html+=buildPin(d,'dest'); });
+    fleetMapEl.innerHTML=html;
+
+    fleetMapEl.querySelectorAll('.map-pin').forEach(function(pin){
+      pin.addEventListener('click', function(e){
+        e.stopPropagation();
+        var kind=pin.dataset.kind, name=pin.dataset.name, d;
+        if(kind==='depot') d=DEPOT;
+        else if(kind==='tech') d=technicians.find(function(x){return x.name===name;});
+        else d=destinations.find(function(x){return x.name===name;});
+        openMapPopup(d, kind);
+      });
+    });
+    fleetMapEl.addEventListener('click', closeMapPopups);
+  })();
+
+  (function(){
+    var wrap=document.getElementById('techList'), html='';
+    html+='<div class="loc-row"><div class="lr-main"><div class="lr-name"><span class="status-dot" style="background:var(--ink);"></span>'+DEPOT.name+'</div>'+
+      '<div class="lr-sub">'+DEPOT.role+'</div></div>'+mapLinksInline(DEPOT)+'</div>';
+    technicians.forEach(function(t){
+      var dotColor = t.status==='Available' ? 'var(--moss)' : (t.status==='On job' ? 'var(--muted-2)' : '#8A6A1F');
+      html+='<div class="loc-row"><div class="lr-main"><div class="lr-name"><span class="status-dot" style="background:'+dotColor+';"></span>'+t.name+'</div>'+
+        '<div class="lr-sub">'+t.region+' · '+t.role+' · '+t.status+'</div></div>'+mapLinksInline(t)+'</div>';
+    });
+    wrap.innerHTML=html;
+  })();
+  (function(){
+    var wrap=document.getElementById('destList'), html='';
+    destinations.forEach(function(d){
+      html+='<div class="loc-row"><div class="lr-main"><div class="lr-name"><span class="status-dot" style="background:var(--rust);"></span>'+d.name+'</div>'+
+        '<div class="lr-sub">'+d.addr+'</div></div>'+mapLinksInline(d)+'</div>';
+    });
+    wrap.innerHTML=html;
   })();
 
   /* ---------- simulator ---------- */
