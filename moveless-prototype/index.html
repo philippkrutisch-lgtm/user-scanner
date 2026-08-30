@@ -1,3 +1,6 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moveless</title>
 <style>
   :root{
@@ -303,7 +306,7 @@
   .kpi:hover{background:var(--paper);}
   .kpi .l{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;}
   .kpi .v{font-family:var(--font-mono);font-size:21px;font-weight:700;margin-top:8px;}
-  .kpi .v .unit{font-size:12px;color:var(--muted-2);font-weight:500;margin-left:2px;}
+  .kpi .v .unit{font-size:12px;color:var(--muted);font-weight:500;margin-left:2px;}
   .kpi.accent .v{color:var(--rust);}
   @media (max-width:1100px){.kpi-row{grid-template-columns:repeat(3,1fr);}}
 
@@ -370,7 +373,7 @@
   .badge.medium{background:#F1EAD8;color:#8A6A1F;}
   .badge.low{background:var(--positive-soft);color:var(--positive-ink);}
   .rec p.desc{font-size:12.8px;color:var(--muted);margin-top:8px;max-width:62ch;line-height:1.55;}
-  .rec .meta{font-size:11.5px;color:var(--muted-2);margin-top:10px;font-family:var(--font-mono);}
+  .rec .meta{font-size:11.5px;color:var(--muted);margin-top:10px;font-family:var(--font-mono);}
   .rec-figures{display:flex;gap:22px;text-align:right;}
   .rec-figures .f .fl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
   .rec-figures .f .fv{font-family:var(--font-mono);font-size:15.5px;font-weight:700;margin-top:4px;}
@@ -637,7 +640,7 @@
   .sim-kpi{padding:16px 18px;border-right:1px solid var(--line);}
   .sim-kpi:last-child{border-right:none;}
   .sim-kpi .l{font-size:10.5px;color:var(--muted);}
-  .sim-kpi .prev{font-size:10px;color:var(--muted-2);font-family:var(--font-mono);}
+  .sim-kpi .prev{font-size:10px;color:var(--muted);font-family:var(--font-mono);}
   .sim-kpi .v{font-family:var(--font-mono);font-size:19px;font-weight:700;margin-top:6px;}
   .sim-kpi.pos .v{color:var(--positive-ink);}
   .sim-kpi.neg .v{color:var(--rust);}
@@ -712,7 +715,7 @@
   .hbar-track{height:10px;background:var(--paper);border-radius:2px;overflow:hidden;}
   .hbar-track > i{display:block;height:100%;background:var(--positive);border-radius:2px;}
   .axis-row{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10px;
-    color:var(--muted-2);padding:6px 20px 16px;border-top:1px dashed var(--line);margin-top:6px;}
+    color:var(--muted);padding:6px 20px 16px;border-top:1px dashed var(--line);margin-top:6px;}
   .foot-note{
     font-size:12px;color:var(--muted);line-height:1.6;padding:16px 20px;border-top:1px solid var(--line);
   }
@@ -723,7 +726,7 @@
   .roi-card .rl{font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);}
   .roi-card .rv{font-family:var(--font-mono);font-size:24px;font-weight:700;margin-top:8px;}
   .roi-card .rv.accent{color:var(--rust);}
-  .roi-card .r2{font-family:var(--font-mono);font-size:11px;color:var(--muted-2);margin-top:12px;text-transform:uppercase;letter-spacing:.06em;}
+  .roi-card .r2{font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-top:12px;text-transform:uppercase;letter-spacing:.06em;}
   .roi-card .r2v{font-family:var(--font-mono);font-size:16px;font-weight:700;margin-top:4px;}
   .roi-card .r2v.accent{color:var(--positive-ink);}
   .roi-card .roiTag{display:flex;align-items:center;gap:6px;margin-top:12px;color:var(--positive-ink);font-family:var(--font-mono);font-size:13px;font-weight:700;line-height:1.4;}
@@ -739,7 +742,7 @@
   .plan li::before{content:"✓";color:var(--positive);font-weight:700;}
   .plan .pvar{font-family:var(--font-mono);font-size:15px;font-weight:600;color:var(--muted);margin-top:6px;}
   .plan .pvar b{color:var(--text);}
-  .plan .psetup{font-size:11.5px;color:var(--muted-2);margin-top:10px;}
+  .plan .psetup{font-size:11.5px;color:var(--muted);margin-top:10px;}
 
   /* data sources */
   .upload-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
@@ -756,7 +759,7 @@
   }
   .upload-card .ufmt{
     position:absolute;top:16px;right:16px;font-family:var(--font-mono);font-size:9px;
-    letter-spacing:.04em;color:var(--muted-2);text-transform:uppercase;
+    letter-spacing:.04em;color:var(--muted);text-transform:uppercase;
   }
   .upload-card h4{font-size:13px;font-weight:700;margin-top:12px;}
   .upload-card p{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.5;}
@@ -787,7 +790,7 @@
     width:19px;height:19px;border-radius:2px;background:var(--ink);color:#fff;
     display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex:none;
   }
-  .int-chip .ic-status{font-size:11px;color:var(--muted-2);}
+  .int-chip .ic-status{font-size:11px;color:var(--muted);}
   .int-chip.connecting{border-color:#8A6A1F;}
   .int-chip.connecting .ic-status{color:#8A6A1F;}
   .int-chip.connected{border-color:var(--positive);background:var(--positive-soft);color:var(--positive-ink);}
@@ -855,16 +858,16 @@
     <div class="rail-brand"><span class="dot" style="width:8px;height:8px;background:var(--moss);"></span>MOVELESS</div>
     <nav class="rail-nav">
       <div class="rail-section-label">Analysis</div>
-      <div class="navlink" data-target="overview"><span class="ic">▤</span>Overview</div>
-      <div class="navlink" data-target="recs"><span class="ic">✦</span>AI Recommendations</div>
-      <div class="navlink" data-target="waste"><span class="ic">◔</span>Waste Analysis</div>
-      <div class="navlink" data-target="map"><span class="ic">⌖</span>Fleet Map</div>
-      <div class="navlink" data-target="sim"><span class="ic">≡</span>Simulator</div>
-      <div class="navlink" data-target="copilot"><span class="ic">◈</span>AI Copilot</div>
+      <div class="navlink" role="button" tabindex="0" data-target="overview"><span class="ic">▤</span>Overview</div>
+      <div class="navlink" role="button" tabindex="0" data-target="recs"><span class="ic">✦</span>AI Recommendations</div>
+      <div class="navlink" role="button" tabindex="0" data-target="waste"><span class="ic">◔</span>Waste Analysis</div>
+      <div class="navlink" role="button" tabindex="0" data-target="map"><span class="ic">⌖</span>Fleet Map</div>
+      <div class="navlink" role="button" tabindex="0" data-target="sim"><span class="ic">≡</span>Simulator</div>
+      <div class="navlink" role="button" tabindex="0" data-target="copilot"><span class="ic">◈</span>AI Copilot</div>
       <div class="rail-section-label">Company</div>
-      <div class="navlink" data-target="sustain"><span class="ic">✿</span>Sustainability</div>
-      <div class="navlink" data-target="value"><span class="ic">↗</span>Business Value</div>
-      <div class="navlink" data-target="data"><span class="ic">⇅</span>Data Sources</div>
+      <div class="navlink" role="button" tabindex="0" data-target="sustain"><span class="ic">✿</span>Sustainability</div>
+      <div class="navlink" role="button" tabindex="0" data-target="value"><span class="ic">↗</span>Business Value</div>
+      <div class="navlink" role="button" tabindex="0" data-target="data"><span class="ic">⇅</span>Data Sources</div>
     </nav>
     <div class="rail-foot"><span class="exit" id="exitDemo">← Exit demo workspace</span></div>
   </aside>
@@ -1066,9 +1069,9 @@
         <div class="chat-wrap">
           <div class="chat-log" id="chatLog"></div>
           <div class="chips">
-            <div class="chip" data-q="save">Where can we save the most next month?</div>
-            <div class="chip" data-q="region">Which region has the highest waste rate?</div>
-            <div class="chip" data-q="co2">What's driving the CO₂ numbers?</div>
+            <div class="chip" role="button" tabindex="0" data-q="save">Where can we save the most next month?</div>
+            <div class="chip" role="button" tabindex="0" data-q="region">Which region has the highest waste rate?</div>
+            <div class="chip" role="button" tabindex="0" data-q="co2">What's driving the CO₂ numbers?</div>
           </div>
           <div class="chat-input-row">
             <input type="text" id="chatInput" placeholder="Ask about a region, technician, or time period…" />
@@ -1211,6 +1214,16 @@
     clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('show');},2600);
   }
 
+  /* ---------- keyboard activation for div-based controls (nav rail, chips, map pins, location rows) ---------- */
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Enter' && e.key!==' ') return;
+    var t=e.target;
+    if(t && t.getAttribute && t.getAttribute('role')==='button' && t.tabIndex>=0){
+      e.preventDefault();
+      t.click();
+    }
+  });
+
   /* ---------- hero enter/exit ---------- */
   var hero=document.getElementById('hero'), app=document.getElementById('app');
   document.getElementById('enterDemo').addEventListener('click', function(){
@@ -1244,7 +1257,11 @@
   var sections=document.querySelectorAll('.app-section');
   function showSection(id){
     sections.forEach(function(s){ s.hidden = (s.id !== 'sec-'+id); });
-    navlinks.forEach(function(n){ n.classList.toggle('active', n.dataset.target===id); });
+    navlinks.forEach(function(n){
+      var isActive = n.dataset.target===id;
+      n.classList.toggle('active', isActive);
+      if(isActive) n.setAttribute('aria-current','page'); else n.removeAttribute('aria-current');
+    });
     document.querySelector('.canvas').scrollTop=0;
     var titles={
       overview:['Good morning, Alexander','RheinMain Technical Services GmbH'],
@@ -1265,6 +1282,7 @@
   navlinks.forEach(function(n){
     n.addEventListener('click', function(){ showSection(n.dataset.target); });
   });
+  showSection('overview');
 
   /* ---------- overview bar chart + period switcher ---------- */
   var months=[
@@ -1293,7 +1311,7 @@
       }
       html+='<rect x="'+x1+'" y="'+(OV_BASE-th)+'" width="'+OV_BARW+'" height="'+th+'" fill="var(--ink)" opacity="0.14" rx="1"></rect>';
       html+='<rect x="'+x2+'" y="'+(OV_BASE-ah)+'" width="'+OV_BARW+'" height="'+ah+'" fill="var(--rust)" rx="1"></rect>';
-      html+='<text x="'+gx+'" y="'+(OV_BASE+16)+'" font-family="IBM Plex Mono" font-size="10" font-weight="'+(i===selIdx?'700':'400')+'" fill="'+(i===selIdx?'var(--moss-ink)':'var(--muted-2)')+'" text-anchor="middle">'+d.m+'</text>';
+      html+='<text x="'+gx+'" y="'+(OV_BASE+16)+'" font-family="IBM Plex Mono" font-size="10" font-weight="'+(i===selIdx?'700':'400')+'" fill="'+(i===selIdx?'var(--moss-ink)':'var(--muted)')+'" text-anchor="middle">'+d.m+'</text>';
     });
     ovSvg.innerHTML=html;
   }
@@ -1792,17 +1810,17 @@
   function buildPin(d, kind){
     var searchText=(d.name+' '+(d.district||d.addr||'')).toLowerCase();
     if(kind==='tech'){
-      return '<div class="map-pin tech status-'+statusSlug(d.status)+'" style="left:'+d.x+'%;top:'+d.y+'%;" data-kind="tech" data-name="'+d.name+'" data-search="'+searchText+'">'+
+      return '<div class="map-pin tech status-'+statusSlug(d.status)+'" role="button" tabindex="0" aria-label="'+d.name+'" style="left:'+d.x+'%;top:'+d.y+'%;" data-kind="tech" data-name="'+d.name+'" data-search="'+searchText+'">'+
         '<div class="tech-dot"><span class="pulse"></span></div><div class="lbl">'+d.short+'</div>'+
       '</div>';
     }
     if(kind==='dest'){
-      return '<div class="map-pin dest" style="left:'+d.x+'%;top:'+d.y+'%;" data-kind="dest" data-name="'+d.name+'" data-search="'+searchText+'">'+
+      return '<div class="map-pin dest" role="button" tabindex="0" aria-label="'+d.name+'" style="left:'+d.x+'%;top:'+d.y+'%;" data-kind="dest" data-name="'+d.name+'" data-search="'+searchText+'">'+
         '<svg class="pin-drop" viewBox="0 0 24 32" width="22" height="30"><path d="M12 0C5.373 0 0 5.373 0 12c0 9 12 20 12 20s12-11 12-20C24 5.373 18.627 0 12 0z" fill="#FF3B30"/><circle cx="12" cy="12" r="5" fill="#fff"/></svg>'+
         '<div class="lbl">'+d.short+'</div>'+
       '</div>';
     }
-    return '<div class="map-pin depot" style="left:'+d.x+'%;top:'+d.y+'%;" data-kind="depot" data-name="'+d.name+'" data-search="'+searchText+'">'+
+    return '<div class="map-pin depot" role="button" tabindex="0" aria-label="'+d.name+'" style="left:'+d.x+'%;top:'+d.y+'%;" data-kind="depot" data-name="'+d.name+'" data-search="'+searchText+'">'+
       '<div class="depot-badge">HQ</div><div class="lbl">'+d.short+'</div>'+
     '</div>';
   }
@@ -1900,11 +1918,11 @@
 
   (function(){
     var wrap=document.getElementById('techList'), html='';
-    html+='<div class="loc-row" data-kind="depot" data-name="'+DEPOT.name+'"><div class="lr-main"><div class="lr-name"><span class="status-dot" style="background:var(--ink);"></span>'+DEPOT.name+'</div>'+
+    html+='<div class="loc-row" role="button" tabindex="0" data-kind="depot" data-name="'+DEPOT.name+'"><div class="lr-main"><div class="lr-name"><span class="status-dot" style="background:var(--ink);"></span>'+DEPOT.name+'</div>'+
       '<div class="lr-sub">'+DEPOT.role+'</div></div>'+mapLinksInline(DEPOT)+'</div>';
     technicians.forEach(function(t){
       var dotColor = t.status==='Available' ? 'var(--moss)' : (t.status==='On job' ? 'var(--muted-2)' : '#8A6A1F');
-      html+='<div class="loc-row" data-kind="tech" data-name="'+t.name+'"><div class="lr-main"><div class="lr-name"><span class="status-dot" style="background:'+dotColor+';"></span>'+t.name+'</div>'+
+      html+='<div class="loc-row" role="button" tabindex="0" data-kind="tech" data-name="'+t.name+'"><div class="lr-main"><div class="lr-name"><span class="status-dot" style="background:'+dotColor+';"></span>'+t.name+'</div>'+
         '<div class="lr-sub">'+t.district+' · '+t.role+' · '+t.status+(t.assignedDest?' → '+t.assignedDest.split(' · ')[0]:'')+'</div></div>'+mapLinksInline(t)+'</div>';
     });
     wrap.innerHTML=html;
@@ -1915,7 +1933,7 @@
   (function(){
     var wrap=document.getElementById('destList'), html='';
     destinations.forEach(function(d){
-      html+='<div class="loc-row" data-kind="dest" data-name="'+d.name+'"><div class="lr-main"><div class="lr-name"><span class="status-dot" style="background:var(--rust);"></span>'+d.name+'</div>'+
+      html+='<div class="loc-row" role="button" tabindex="0" data-kind="dest" data-name="'+d.name+'"><div class="lr-main"><div class="lr-name"><span class="status-dot" style="background:var(--rust);"></span>'+d.name+'</div>'+
         '<div class="lr-sub">'+d.addr+'</div></div>'+mapLinksInline(d)+'</div>';
     });
     wrap.innerHTML=html;
@@ -1983,8 +2001,8 @@
     html+=bar(68,34,BASE_AVOID,'var(--rust)',0.5);
     html+=bar(178,34,projTotal,'var(--ink)',0.14);
     html+=bar(216,34,projAvoid,'var(--positive)',1);
-    html+='<text x="68" y="'+(base+16)+'" font-family="IBM Plex Mono" font-size="10" fill="var(--muted-2)" text-anchor="middle">Current</text>';
-    html+='<text x="216" y="'+(base+16)+'" font-family="IBM Plex Mono" font-size="10" fill="var(--muted-2)" text-anchor="middle">Projected</text>';
+    html+='<text x="68" y="'+(base+16)+'" font-family="IBM Plex Mono" font-size="10" fill="var(--muted)" text-anchor="middle">Current</text>';
+    html+='<text x="216" y="'+(base+16)+'" font-family="IBM Plex Mono" font-size="10" fill="var(--muted)" text-anchor="middle">Projected</text>';
     svg.innerHTML=html;
   }
 
