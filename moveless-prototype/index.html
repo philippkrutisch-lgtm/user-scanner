@@ -739,15 +739,24 @@
   .upload-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
   @media (max-width:900px){.upload-grid{grid-template-columns:repeat(2,1fr);}}
   .upload-card{
+    position:relative;
     background:var(--surface);border:1px dashed var(--line);border-radius:6px;padding:18px;
     cursor:pointer;transition:border-color .15s ease, background .15s ease, transform .15s ease, box-shadow .15s ease;
   }
   .upload-card:hover{border-color:var(--moss);background:var(--moss-soft);transform:translateY(-2px);box-shadow:var(--shadow-md);}
-  .upload-card .uic{font-size:18px;}
+  .upload-card .uic{
+    width:32px;height:32px;border-radius:7px;background:var(--paper);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--moss-ink);
+  }
+  .upload-card .ufmt{
+    position:absolute;top:16px;right:16px;font-family:var(--font-mono);font-size:9px;
+    letter-spacing:.04em;color:var(--muted-2);text-transform:uppercase;
+  }
   .upload-card h4{font-size:13px;font-weight:700;margin-top:12px;}
   .upload-card p{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.5;}
-  .upload-card .ua{font-size:11.5px;color:var(--moss-ink);margin-top:12px;font-weight:600;}
+  .upload-card .ua{font-size:11.5px;color:var(--moss-ink);margin-top:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .upload-card.queued{border-style:solid;border-color:var(--moss);background:var(--moss-soft);}
+  .upload-card.queued .uic{background:var(--moss-ink);border-color:var(--moss-ink);color:#fff;}
   .upload-card.queued .ua{color:var(--moss-ink);}
 
   .ready-bar{
@@ -2038,10 +2047,10 @@
 
   /* ---------- data sources: uploads + integrations ---------- */
   var sources=[
-    {ic:'⇧',t:'Fleet CSV',d:'Vehicle roster, depots, and capabilities.'},
-    {ic:'⇧',t:'Service job export',d:'Job history with location, duration, and outcome.'},
-    {ic:'⇧',t:'Telematics data',d:'GPS traces, routes, and odometer readings.'},
-    {ic:'⇧',t:'ERP / scheduling export',d:'Appointments, time windows, and technician rosters.'}
+    {ic:'▦',t:'Fleet CSV',d:'Vehicle roster, depots, and capabilities.',fmt:'CSV',accept:'.csv'},
+    {ic:'☰',t:'Service job export',d:'Job history with location, duration, and outcome.',fmt:'CSV, JSON',accept:'.csv,.json'},
+    {ic:'◎',t:'Telematics data',d:'GPS traces, routes, and odometer readings.',fmt:'CSV, GPX',accept:'.csv,.gpx'},
+    {ic:'◷',t:'ERP / scheduling export',d:'Appointments, time windows, and technician rosters.',fmt:'CSV, ICS',accept:'.csv,.ics'}
   ];
   var integrations=[
     {id:'sap', name:'SAP', mono:'SA', detail:'ERP · vehicle master & cost centers'},
@@ -2072,16 +2081,24 @@
   (function(){
     var wrap=document.getElementById('uploadGrid'), html='';
     sources.forEach(function(s,i){
-      html+='<div class="upload-card" data-idx="'+i+'"><div class="uic">'+s.ic+'</div><h4>'+s.t+'</h4><p>'+s.d+'</p><div class="ua">Click to upload →</div></div>';
+      html+='<div class="upload-card" data-idx="'+i+'">'+
+        '<input type="file" class="upload-input" accept="'+s.accept+'" hidden>'+
+        '<div class="uic">'+s.ic+'</div><div class="ufmt">'+s.fmt+'</div><h4>'+s.t+'</h4><p>'+s.d+'</p>'+
+        '<div class="ua">Click to upload →</div>'+
+      '</div>';
     });
     wrap.innerHTML=html;
     wrap.querySelectorAll('.upload-card').forEach(function(card){
-      card.addEventListener('click', function(){
-        if(card.classList.contains('queued')) return;
+      var input=card.querySelector('.upload-input');
+      card.addEventListener('click', function(){ input.click(); });
+      input.addEventListener('click', function(e){ e.stopPropagation(); });
+      input.addEventListener('change', function(){
+        if(!input.files || !input.files[0]) return;
+        var wasQueued=card.classList.contains('queued');
         card.classList.add('queued');
-        card.querySelector('.ua').textContent='✓ Queued for analysis';
-        showToast('Demo file added to the analysis queue');
-        updateReadiness();
+        card.querySelector('.ua').textContent='✓ '+input.files[0].name;
+        showToast(wasQueued ? 'Replaced with '+input.files[0].name : input.files[0].name+' added to the analysis queue');
+        if(!wasQueued) updateReadiness();
       });
     });
   })();
