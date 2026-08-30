@@ -425,18 +425,25 @@
   .map-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:16px;}
   @media (max-width:900px){.map-grid{grid-template-columns:1fr;}}
   .fleetmap{
-    position:relative;height:460px;margin:20px;overflow:hidden;
-    background:
-      linear-gradient(var(--line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--line) 1px, transparent 1px);
-    background-size:28px 28px;background-color:var(--paper);
+    position:relative;height:520px;margin:20px;overflow:hidden;
+    background-color:#EEF1EA;
     border:1px solid var(--line);border-radius:4px;
   }
+  .fleetmap .basemap{position:absolute;inset:0;width:100%;height:100%;display:block;}
   .fleetmap .zone-label{
-    position:absolute;font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;
-    color:var(--muted-2);opacity:.6;text-transform:uppercase;pointer-events:none;
+    position:absolute;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;
+    color:var(--muted-2);opacity:.75;text-transform:uppercase;pointer-events:none;
   }
+  .map-card-head{display:flex;justify-content:space-between;align-items:baseline;padding:16px 20px;border-bottom:1px solid var(--line);}
+  .live-badge{display:flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:11px;color:var(--muted);}
+  .live-badge .dotpulse{width:7px;height:7px;border-radius:50%;background:var(--moss);position:relative;flex:none;}
+  .live-badge .dotpulse::after{
+    content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid var(--moss);
+    animation:pulse 1.8s ease-out infinite;
+  }
+  @keyframes pulse{0%{transform:scale(.5);opacity:.9;}100%{transform:scale(1.9);opacity:0;}}
   .map-pin{position:absolute;transform:translate(-50%,-100%);cursor:pointer;display:flex;flex-direction:column;align-items:center;z-index:2;}
+  .map-pin.tech{transition:left 3.6s ease-in-out, top 3.6s ease-in-out;}
   .map-pin .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.25);}
   .map-pin.tech .dot{background:var(--moss);}
   .map-pin.dest .dot{background:var(--rust);}
@@ -883,18 +890,21 @@
       <div class="section-intro">
         <div class="eyebrow" style="color:var(--moss-ink);">WHERE IS THE FLEET RIGHT NOW</div>
         <h1>Fleet Map</h1>
-        <p>Technician locations and job destinations across the service area. Click a pin for turn-by-turn directions in Google Maps or Apple Maps.</p>
+        <p>Live-simulated technician locations and job destinations across the Frankfurt metro area — scoped to Frankfurt for now, more regions to follow. Click a pin for turn-by-turn directions in Google Maps or Apple Maps.</p>
       </div>
       <div class="map-grid">
         <div class="card">
-          <div class="card-head"><div><h3>Live positions</h3><div class="hint">5 technicians · 5 active destinations · 1 depot</div></div></div>
+          <div class="map-card-head">
+            <div><h3 style="font-size:14px;font-weight:700;">Live positions — Frankfurt am Main</h3><div class="hint" id="mapHint">9 technicians · 5 active destinations · 1 depot</div></div>
+            <div class="live-badge"><span class="dotpulse"></span>LIVE · updated <span id="liveAgo">just now</span></div>
+          </div>
           <div class="fleetmap" id="fleetMap"></div>
           <div class="map-legend">
             <span class="sw"><i style="background:var(--moss);"></i>Technician</span>
             <span class="sw"><i style="background:var(--rust);"></i>Job destination</span>
             <span class="sw"><i style="background:var(--ink);border-radius:2px;"></i>Depot</span>
           </div>
-          <div class="foot-note">Stylized regional view, not to scale — positions are approximate. Use the map links on each pin or row for real turn-by-turn navigation.</div>
+          <div class="foot-note">Illustrative city map of the Frankfurt metro area, not to scale. Technician positions are simulated for this demo and drift automatically every few seconds. Use the map links on each pin or row for real turn-by-turn navigation.</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:16px;">
           <div class="card">
@@ -1257,26 +1267,60 @@
     tb.innerHTML=html;
   })();
 
-  /* ---------- fleet map ---------- */
-  var DEPOT = {name:'Central Depot', role:'Frankfurt HQ · dispatch base', lat:50.1180, lng:8.6700, x:65.0, y:10.7, short:'Depot'};
+  /* ---------- fleet map (Frankfurt am Main, live-simulated) ---------- */
+  var districts = [
+    {t:'Bockenheim',   x:61.78, y:33.47, lat:50.1249, lng:8.6512},
+    {t:'Westend',      x:69.44, y:41.33, lat:50.1190, lng:8.6650},
+    {t:'Nordend',      x:80.56, y:36.00, lat:50.1230, lng:8.6850},
+    {t:'Ostend',       x:91.67, y:53.33, lat:50.1100, lng:8.7050},
+    {t:'Sachsenhausen',x:80.56, y:65.33, lat:50.1010, lng:8.6850},
+    {t:'Niederrad',    x:55.56, y:86.67, lat:50.0850, lng:8.6400},
+    {t:'Höchst',       x:2.78,  y:65.33, lat:50.1010, lng:8.5450},
+    {t:'Bornheim',     x:91.67, y:26.67, lat:50.1300, lng:8.7050},
+    {t:'Eschersheim',  x:66.67, y:6.67,  lat:50.1450, lng:8.6600},
+    {t:'Griesheim',    x:38.89, y:73.33, lat:50.0950, lng:8.6100},
+    {t:'Gallus',       x:58.33, y:60.00, lat:50.1050, lng:8.6450}
+  ];
+  function districtOf(name){ return districts.find(function(x){return x.t===name;}); }
+
+  var DEPOT = {name:'Central Depot', role:'Innenstadt · dispatch base', lat:50.1180, lng:8.6700, x:72.22, y:42.67, short:'Depot'};
   var technicians = [
-    {name:'Daniel Krüger', role:'HVAC Level 2', region:'Hanau', status:'On job', lat:50.1268, lng:8.9153, x:95.7, y:7.7, short:'Daniel K.'},
-    {name:'Jonas Becker', role:'HVAC Level 2', region:'Frankfurt-Bockenheim', status:'Available', lat:50.1249, lng:8.6512, x:62.6, y:8.4, short:'Jonas B.'},
-    {name:'Tim Brandt', role:'Electrical', region:'Wiesbaden', status:'En route', lat:50.0782, lng:8.2398, x:11.2, y:24.0, short:'Tim B.'},
-    {name:'Lea Hoffmann', role:'Plumbing', region:'Mainz', status:'On job', lat:50.0000, lng:8.2711, x:15.1, y:50.0, short:'Lea H.'},
-    {name:'Sophie Klein', role:'HVAC Level 1', region:'Darmstadt', status:'Available', lat:49.8728, lng:8.6512, x:62.6, y:92.4, short:'Sophie K.'}
+    {name:'Jonas Becker',  role:'HVAC Level 2', district:'Bockenheim',    status:'Available', short:'Jonas B.'},
+    {name:'Mara Vogt',     role:'Electrical',   district:'Westend',       status:'On job',     short:'Mara V.'},
+    {name:'Elif Yildiz',   role:'Plumbing',     district:'Nordend',       status:'Available', short:'Elif Y.'},
+    {name:'Kevin Wagner',  role:'HVAC Level 1', district:'Ostend',        status:'On job',     short:'Kevin W.'},
+    {name:'Nina Schuster', role:'Electrical',   district:'Sachsenhausen', status:'En route',   short:'Nina S.'},
+    {name:'Tobias Lang',   role:'HVAC Level 2', district:'Niederrad',     status:'Available', short:'Tobias L.'},
+    {name:'Michael Roth',  role:'Plumbing',     district:'Höchst',        status:'On job',     short:'Michael R.'},
+    {name:'Julia Frank',   role:'HVAC Level 1', district:'Bornheim',      status:'En route',   short:'Julia F.'},
+    {name:'Paul Dietrich', role:'Electrical',   district:'Gallus',        status:'Available', short:'Paul D.'}
   ];
+  technicians.forEach(function(t){
+    var d=districtOf(t.district);
+    t.lat=d.lat; t.lng=d.lng; t.homeX=d.x; t.homeY=d.y; t.x=d.x; t.y=d.y;
+  });
   var destinations = [
-    {name:'Job #4821 · Frankfurt-West', addr:'Customer site · 14:00–16:00 window', lat:50.1155, lng:8.6153, x:58.2, y:11.5, short:'Job #4821'},
-    {name:'Wiesbaden Nord cluster', addr:'11 bundled customer visits', lat:50.0850, lng:8.2550, x:13.1, y:21.7, short:'Wiesbaden N.'},
-    {name:'Mainz Altstadt', addr:'Depot-return review · 9 vehicles', lat:50.0050, lng:8.2750, x:15.6, y:48.3, short:'Mainz'},
-    {name:'Darmstadt Ost', addr:'Allocation review · 5 vehicles', lat:49.8780, lng:8.6700, x:65.0, y:90.7, short:'Darmstadt O.'},
-    {name:'Hanau Innenstadt', addr:'Route consolidation · 3 vehicles', lat:50.1300, lng:8.9200, x:96.3, y:6.7, short:'Hanau'}
+    {name:'Job #4821 · Frankfurt-West', addr:'Customer site · 14:00–16:00 window', lat:50.1155, lng:8.6153, x:41.83, y:46.00, short:'Job #4821'},
+    {name:'Nordend cluster', addr:'6 bundled appointments', lat:50.1200, lng:8.6950, x:86.11, y:40.00, short:'Nordend'},
+    {name:'Sachsenhausen Süd', addr:'Depot-return review · 9 vehicles', lat:50.0940, lng:8.6800, x:77.78, y:74.67, short:'Sachsenhausen S.'},
+    {name:'Ostend Hafenpark', addr:'Allocation review · 5 vehicles', lat:50.1050, lng:8.7150, x:97.22, y:60.00, short:'Hafenpark'},
+    {name:'Höchst Industriepark', addr:'Route consolidation · 3 vehicles', lat:50.0980, lng:8.5500, x:5.56, y:69.33, short:'Höchst'}
   ];
-  var zoneLabels=[
-    {t:'FRANKFURT',x:70,y:2},{t:'WIESBADEN',x:2,y:30},{t:'MAINZ',x:2,y:56},
-    {t:'DARMSTADT',x:56,y:96},{t:'HANAU',x:82,y:2}
-  ];
+  var zoneLabels = districts.map(function(d){ return {t:d.t.toUpperCase(), x:d.x, y:d.y}; });
+
+  function buildBasemap(){
+    var roads='';
+    districts.forEach(function(d){
+      roads+='<line x1="'+DEPOT.x+'" y1="'+DEPOT.y+'" x2="'+d.x+'" y2="'+d.y+'" stroke="var(--muted-2)" stroke-width="0.4" opacity="0.22"/>';
+    });
+    return '<svg class="basemap" viewBox="0 0 100 100" preserveAspectRatio="none">'+
+      '<rect x="0" y="0" width="100" height="100" fill="#EEF1EA"/>'+
+      '<path d="M -3,79 C 14,83 30,81 39,73 C 48,65 58,72 66,68 C 74,64 84,67 92,60 C 96,57 100,57 103,58" '+
+        'fill="none" stroke="#9FBBC4" stroke-width="6.5" stroke-linecap="round" opacity="0.45"/>'+
+      roads+
+      '<ellipse cx="'+DEPOT.x+'" cy="'+DEPOT.y+'" rx="13" ry="10.5" fill="none" stroke="var(--muted-2)" stroke-width="0.5" stroke-dasharray="1.4 1.4" opacity="0.4"/>'+
+    '</svg>';
+  }
 
   function gmapsUrl(lat,lng){ return 'https://www.google.com/maps?q='+lat+','+lng; }
   function amapsUrl(lat,lng,label){ return 'https://maps.apple.com/?ll='+lat+','+lng+'&q='+encodeURIComponent(label); }
@@ -1294,16 +1338,18 @@
   }
 
   var fleetMapEl = document.getElementById('fleetMap');
-  function closeMapPopups(){ fleetMapEl.querySelectorAll('.map-popup').forEach(function(p){ p.remove(); }); }
+  var openPopupKey = null;
+  function closeMapPopups(){ fleetMapEl.querySelectorAll('.map-popup').forEach(function(p){ p.remove(); }); openPopupKey=null; }
   function openMapPopup(d, kind){
     closeMapPopups();
+    openPopupKey = kind+':'+d.name;
     var popup=document.createElement('div');
     popup.className='map-popup';
     popup.style.left=d.x+'%'; popup.style.top=d.y+'%';
     popup.innerHTML='<span class="mp-close">✕</span>'+
-      '<div class="mp-role">'+(kind==='tech'?(d.region+' · '+d.status):(kind==='depot'?'Depot':'Destination'))+'</div>'+
+      '<div class="mp-role">'+(kind==='tech'?(d.district+' · '+d.status):(kind==='depot'?'Depot':'Destination'))+'</div>'+
       '<div class="mp-name">'+d.name+'</div>'+
-      '<div class="mp-addr">'+(kind==='tech'?d.role:(kind==='depot'?d.role:d.addr))+'</div>'+
+      '<div class="mp-addr">'+(kind==='tech'?(d.role+' · position simulated'):(kind==='depot'?d.role:d.addr))+'</div>'+
       mapLinksStacked(d);
     fleetMapEl.appendChild(popup);
     popup.querySelector('.mp-close').addEventListener('click', function(e){ e.stopPropagation(); closeMapPopups(); });
@@ -1313,8 +1359,8 @@
       '<div class="dot"></div><div class="lbl">'+d.short+'</div>'+
     '</div>';
   }
-  (function(){
-    var html='';
+  function renderMap(){
+    var html=buildBasemap();
     zoneLabels.forEach(function(z){ html+='<div class="zone-label" style="left:'+z.x+'%;top:'+z.y+'%;">'+z.t+'</div>'; });
     html+=buildPin(DEPOT,'depot');
     technicians.forEach(function(t){ html+=buildPin(t,'tech'); });
@@ -1332,7 +1378,32 @@
       });
     });
     fleetMapEl.addEventListener('click', closeMapPopups);
-  })();
+  }
+  renderMap();
+
+  /* live-simulate technician GPS drift: a bounded random walk around each home district */
+  var lastMapTick = Date.now();
+  function jitterTechnicians(){
+    technicians.forEach(function(t){
+      if(openPopupKey==='tech:'+t.name) return;
+      var nx = t.x + (Math.random()*8-4);
+      var ny = t.y + (Math.random()*8-4);
+      nx = Math.max(t.homeX-9, Math.min(t.homeX+9, nx));
+      ny = Math.max(t.homeY-9, Math.min(t.homeY+9, ny));
+      nx = Math.max(3, Math.min(97, nx));
+      ny = Math.max(3, Math.min(97, ny));
+      t.x=nx; t.y=ny;
+      var pin=fleetMapEl.querySelector('.map-pin.tech[data-name="'+t.name+'"]');
+      if(pin){ pin.style.left=nx+'%'; pin.style.top=ny+'%'; }
+    });
+    lastMapTick = Date.now();
+  }
+  setInterval(jitterTechnicians, 4000);
+  var liveAgoEl = document.getElementById('liveAgo');
+  setInterval(function(){
+    var secs = Math.round((Date.now()-lastMapTick)/1000);
+    if(liveAgoEl) liveAgoEl.textContent = secs<=1 ? 'just now' : secs+'s ago';
+  }, 1000);
 
   (function(){
     var wrap=document.getElementById('techList'), html='';
@@ -1341,7 +1412,7 @@
     technicians.forEach(function(t){
       var dotColor = t.status==='Available' ? 'var(--moss)' : (t.status==='On job' ? 'var(--muted-2)' : '#8A6A1F');
       html+='<div class="loc-row"><div class="lr-main"><div class="lr-name"><span class="status-dot" style="background:'+dotColor+';"></span>'+t.name+'</div>'+
-        '<div class="lr-sub">'+t.region+' · '+t.role+' · '+t.status+'</div></div>'+mapLinksInline(t)+'</div>';
+        '<div class="lr-sub">'+t.district+' · '+t.role+' · '+t.status+'</div></div>'+mapLinksInline(t)+'</div>';
     });
     wrap.innerHTML=html;
   })();
