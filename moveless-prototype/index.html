@@ -446,14 +446,29 @@
     position:relative;height:520px;margin:20px;overflow:hidden;
     background-color:#F1EEE6;
     border:1px solid var(--line);border-radius:12px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);
+  }
+  .fleetmap::after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:4;
+    background:radial-gradient(ellipse at 50% 42%, transparent 58%, rgba(20,18,12,.06) 100%);
   }
   .fleetmap .basemap{position:absolute;inset:0;width:100%;height:100%;display:block;}
   .fleetmap .connectors{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;}
   .fleetmap .zone-label{
-    position:absolute;font-family:var(--font-body);font-size:11px;font-weight:600;
-    color:#48484A;letter-spacing:0;text-transform:none;opacity:.85;pointer-events:none;
+    position:absolute;font-family:var(--font-body);font-size:10px;font-weight:600;font-style:italic;
+    color:#48484A;letter-spacing:.005em;text-transform:none;opacity:.68;pointer-events:none;
     text-shadow:0 1px 1px rgba(255,255,255,.9), 0 0 5px rgba(255,255,255,.9), 0 0 5px rgba(255,255,255,.9);
   }
+  .map-scale{
+    position:absolute;left:14px;bottom:14px;z-index:5;display:flex;align-items:center;gap:7px;
+    background:rgba(255,255,255,.85);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+    padding:6px 10px;border-radius:8px;box-shadow:0 3px 10px rgba(0,0,0,.14);
+    font-family:var(--font-body);font-size:10px;font-weight:500;color:#3A3A3C;
+  }
+  .map-scale-bar{width:34px;height:3px;background:#3A3A3C;position:relative;}
+  .map-scale-bar::before,.map-scale-bar::after{content:"";position:absolute;top:-3px;width:1.5px;height:9px;background:#3A3A3C;}
+  .map-scale-bar::before{left:0;}
+  .map-scale-bar::after{right:0;}
   .map-card-head{display:flex;justify-content:space-between;align-items:baseline;padding:16px 20px;border-bottom:1px solid var(--line);}
   .live-badge{display:flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:11px;color:var(--muted);}
   .live-badge .dotpulse{width:7px;height:7px;border-radius:50%;background:#0A84FF;position:relative;flex:none;}
@@ -466,21 +481,25 @@
   .map-pin{position:absolute;transform:translate(-50%,-100%);cursor:pointer;display:flex;flex-direction:column;align-items:center;z-index:2;transition:opacity .2s ease;}
   .map-pin.tech{transition:left 3.6s ease-in-out, top 3.6s ease-in-out, opacity .2s ease;}
   .map-pin.dim{opacity:.15;pointer-events:none;}
+  .map-pin:hover{z-index:3;}
   .map-pin .tech-dot{
     width:15px;height:15px;border-radius:50%;border:2.5px solid #fff;position:relative;
-    background:#0A84FF;box-shadow:0 1px 4px rgba(0,0,0,.35);
+    background:#0A84FF;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .15s ease;
   }
+  .map-pin:hover .tech-dot{transform:scale(1.18);}
   .map-pin.status-onjob .tech-dot{background:#8E8E93;}
   .map-pin.status-enroute .tech-dot{background:#FF9F0A;}
   .map-pin .tech-dot .pulse{position:absolute;inset:-6px;border-radius:50%;border:2px solid #0A84FF;opacity:0;animation:mappulse 2.4s ease-out infinite;}
   .map-pin.status-onjob .tech-dot .pulse{border-color:#8E8E93;}
   .map-pin.status-enroute .tech-dot .pulse{border-color:#FF9F0A;}
-  .map-pin .pin-drop{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));}
+  .map-pin .pin-drop{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3));transition:transform .15s ease;transform-origin:50% 100%;}
+  .map-pin:hover .pin-drop{transform:scale(1.12);}
   .map-pin .depot-badge{
     width:25px;height:25px;border-radius:7px;background:#1C1C1E;color:#fff;
     display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);
-    font-size:9px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.35);
+    font-size:9px;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .15s ease;
   }
+  .map-pin:hover .depot-badge{transform:scale(1.1);}
   .map-pin .lbl{
     margin-top:4px;font-family:var(--font-body);font-size:10.5px;font-weight:600;white-space:nowrap;
     color:#1C1C1E;text-shadow:0 1px 1px rgba(255,255,255,.9), 0 0 4px rgba(255,255,255,.95), 0 0 4px rgba(255,255,255,.95);
@@ -497,6 +516,7 @@
     font-family:var(--font-body);font-size:13px;color:#1C1C1E;
   }
   .map-search input::placeholder{color:#8E8E93;}
+  .map-search:focus-within{box-shadow:0 4px 14px rgba(0,0,0,.16), 0 0 0 3px rgba(10,132,255,.25);}
   .map-chrome-btn{
     position:absolute;width:34px;height:34px;border-radius:50%;z-index:5;
     background:rgba(255,255,255,.94);border:none;box-shadow:0 3px 10px rgba(0,0,0,.2);
@@ -505,11 +525,15 @@
   .map-chrome-btn:active{transform:scale(.92);}
   .compass-btn{top:14px;right:14px;}
   .locate-btn{bottom:14px;right:14px;}
+  @keyframes popupIn{
+    from{opacity:0;transform:translate(-50%, calc(-100% - 4px)) scale(.94);}
+    to{opacity:1;transform:translate(-50%, calc(-100% - 14px)) scale(1);}
+  }
   .map-popup{
     position:absolute;transform:translate(-50%,calc(-100% - 14px));
     background:#fff;border:none;border-radius:16px 16px 13px 13px;
     padding:10px 18px 16px;box-shadow:0 18px 40px rgba(0,0,0,.24), 0 2px 10px rgba(0,0,0,.1);
-    min-width:224px;z-index:6;
+    min-width:224px;z-index:6;animation:popupIn .2s cubic-bezier(.25,.9,.35,1.15);
   }
   .map-popup::before{content:"";display:block;width:36px;height:5px;border-radius:99px;background:#D1D1D6;margin:0 auto 10px;}
   .map-popup .mp-role{font-family:var(--font-body);font-size:11px;color:#8E8E93;text-transform:none;letter-spacing:0;font-weight:600;}
@@ -1454,7 +1478,11 @@
     {name:'Ostend Hafenpark', addr:'Allocation review · 5 vehicles', lat:50.1050, lng:8.7150, x:97.22, y:60.00, short:'Hafenpark'},
     {name:'Höchst Industriepark', addr:'Route consolidation · 3 vehicles', lat:50.0980, lng:8.5500, x:5.56, y:69.33, short:'Höchst'}
   ];
-  var zoneLabels = districts.map(function(d){ return {t:d.t, x:d.x, y:d.y}; });
+  var zoneLabels = districts.map(function(d){
+    var dx = d.x<50 ? -3.4 : 3.4;
+    var dy = d.y<50 ? -2.4 : 2.8;
+    return {t:d.t, x:Math.max(3,Math.min(97,d.x+dx)), y:Math.max(3,Math.min(97,d.y+dy))};
+  });
 
   function buildConnectors(){
     var lines='';
@@ -1470,23 +1498,73 @@
     return '<svg class="connectors" id="mapConnectors" viewBox="0 0 100 100" preserveAspectRatio="none">'+lines+'</svg>';
   }
 
+  function curvedPath(x1,y1,x2,y2,bend){
+    var mx=(x1+x2)/2, my=(y1+y2)/2;
+    var dx=x2-x1, dy=y2-y1;
+    var len=Math.sqrt(dx*dx+dy*dy)||1;
+    var nx=-dy/len, ny=dx/len;
+    var cx=mx+nx*bend, cy=my+ny*bend;
+    return 'M '+x1.toFixed(2)+','+y1.toFixed(2)+' Q '+cx.toFixed(2)+','+cy.toFixed(2)+' '+x2.toFixed(2)+','+y2.toFixed(2);
+  }
+  var SECONDARY_LINKS=[
+    ['Bockenheim','Westend'],['Westend','Nordend'],['Nordend','Bornheim'],['Bornheim','Ostend'],
+    ['Ostend','Sachsenhausen'],['Sachsenhausen','Niederrad'],['Niederrad','Gallus'],['Gallus','Griesheim'],
+    ['Griesheim','Höchst'],['Gallus','Bockenheim'],['Westend','Eschersheim'],['Bockenheim','Eschersheim']
+  ];
+  function buildBlocks(){
+    var out='', seed=1;
+    function rnd(){ seed=(seed*9301+49297)%233280; return seed/233280; }
+    var clusters=[
+      {cx:DEPOT.x,cy:DEPOT.y,n:16,spread:13},{cx:61.78,cy:33.47,n:8,spread:9},
+      {cx:80.56,cy:36.00,n:7,spread:8},{cx:80.56,cy:65.33,n:7,spread:8},
+      {cx:58.33,cy:60.00,n:6,spread:8},{cx:55.56,cy:86.67,n:5,spread:7},
+      {cx:38.89,cy:73.33,n:5,spread:7},{cx:91.67,cy:26.67,n:5,spread:7},{cx:2.78,cy:65.33,n:5,spread:7}
+    ];
+    clusters.forEach(function(c){
+      for(var i=0;i<c.n;i++){
+        var ang=rnd()*Math.PI*2, rad=rnd()*c.spread;
+        var bx=c.cx+Math.cos(ang)*rad, by=c.cy+Math.sin(ang)*rad*0.62;
+        if(bx<1.5||bx>98.5||by<1.5||by>98.5) continue;
+        var w=1.1+rnd()*2.1, h=0.9+rnd()*1.6, rot=(rnd()*40-20).toFixed(1);
+        out+='<rect x="'+(-w/2).toFixed(2)+'" y="'+(-h/2).toFixed(2)+'" width="'+w.toFixed(2)+'" height="'+h.toFixed(2)+'" rx="0.22" '+
+          'fill="#E6E1D3" opacity="0.55" transform="translate('+bx.toFixed(2)+' '+by.toFixed(2)+') rotate('+rot+')"/>';
+      }
+    });
+    return out;
+  }
   function buildBasemap(){
     var roads='';
-    districts.forEach(function(d){
-      roads+='<line x1="'+DEPOT.x+'" y1="'+DEPOT.y+'" x2="'+d.x+'" y2="'+d.y+'" stroke="#D9D6CC" stroke-width="1.1" stroke-linecap="round" opacity="0.9"/>';
-      roads+='<line x1="'+DEPOT.x+'" y1="'+DEPOT.y+'" x2="'+d.x+'" y2="'+d.y+'" stroke="#FFFFFF" stroke-width="0.55" stroke-linecap="round" opacity="0.95"/>';
+    districts.forEach(function(d,i){
+      var bend=(i%2===0?1:-1)*(3+(i%3)*1.4);
+      var path=curvedPath(DEPOT.x,DEPOT.y,d.x,d.y,bend);
+      roads+='<path d="'+path+'" fill="none" stroke="#D9D6CC" stroke-width="1.15" stroke-linecap="round" opacity="0.9"/>';
+      roads+='<path d="'+path+'" fill="none" stroke="#FFFFFF" stroke-width="0.55" stroke-linecap="round" opacity="0.95"/>';
+    });
+    var secondary='';
+    SECONDARY_LINKS.forEach(function(pair,i){
+      var a=districtOf(pair[0]), b=districtOf(pair[1]);
+      if(!a||!b) return;
+      var path=curvedPath(a.x,a.y,b.x,b.y,(i%2===0?1:-1)*2.4);
+      secondary+='<path d="'+path+'" fill="none" stroke="#DEDBD0" stroke-width="0.55" stroke-linecap="round" opacity="0.75"/>';
+      secondary+='<path d="'+path+'" fill="none" stroke="#FFFFFF" stroke-width="0.26" stroke-linecap="round" opacity="0.85"/>';
     });
     var parks =
       '<ellipse cx="30" cy="35" rx="9" ry="6" fill="#CDE7C2" opacity="0.85"/>'+
       '<ellipse cx="72" cy="18" rx="7" ry="5" fill="#CDE7C2" opacity="0.85"/>'+
       '<ellipse cx="60" cy="82" rx="8" ry="5.5" fill="#CDE7C2" opacity="0.8"/>';
+    var bridges =
+      '<rect x="-1.5" y="-0.7" width="3" height="1.4" rx="0.3" fill="#FFFFFF" opacity="0.95" transform="translate(58 69.5) rotate(28)"/>'+
+      '<rect x="-1.5" y="-0.7" width="3" height="1.4" rx="0.3" fill="#FFFFFF" opacity="0.95" transform="translate(77 62.2) rotate(-15)"/>';
     return '<svg class="basemap" viewBox="0 0 100 100" preserveAspectRatio="none">'+
       '<rect x="0" y="0" width="100" height="100" fill="#F1EEE6"/>'+
       parks+
+      buildBlocks()+
+      secondary+
       '<path d="M -3,79 C 14,83 30,81 39,73 C 48,65 58,72 66,68 C 74,64 84,67 92,60 C 96,57 100,57 103,58" '+
         'fill="none" stroke="#8FC4D6" stroke-width="7" stroke-linecap="round" opacity="0.55"/>'+
       '<path d="M -3,79 C 14,83 30,81 39,73 C 48,65 58,72 66,68 C 74,64 84,67 92,60 C 96,57 100,57 103,58" '+
         'fill="none" stroke="#AEDCE9" stroke-width="5" stroke-linecap="round" opacity="0.85"/>'+
+      bridges+
       roads+
       '<ellipse cx="'+DEPOT.x+'" cy="'+DEPOT.y+'" rx="13" ry="10.5" fill="none" stroke="#F3C878" stroke-width="1.3" opacity="0.75"/>'+
       '<ellipse cx="'+DEPOT.x+'" cy="'+DEPOT.y+'" rx="13" ry="10.5" fill="none" stroke="#FDE3AE" stroke-width="0.5" opacity="0.9"/>'+
@@ -1559,6 +1637,7 @@
     technicians.forEach(function(t){ html+=buildPin(t,'tech'); });
     destinations.forEach(function(d){ html+=buildPin(d,'dest'); });
     html+='<div class="map-search"><span class="search-ic">⌕</span><input type="text" id="mapSearch" placeholder="Search technicians, jobs, districts…"></div>';
+    html+='<div class="map-scale"><div class="map-scale-bar"></div><span>≈ 500 m</span></div>';
     html+='<button type="button" class="map-chrome-btn compass-btn" id="compassBtn" title="North" aria-label="Compass">'+COMPASS_ICON+'</button>';
     html+='<button type="button" class="map-chrome-btn locate-btn" id="locateBtn" title="Refresh live positions" aria-label="Refresh live positions">'+LOCATE_ICON+'</button>';
     fleetMapEl.innerHTML=html;
