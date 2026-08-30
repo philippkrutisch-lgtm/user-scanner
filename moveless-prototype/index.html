@@ -23,9 +23,9 @@
     --rust:#B14B36;
     --rust-soft:#F5E4DE;
     --paper-text-on-ink:#EAF1F6;
-    --shadow-sm:0 1px 2px rgba(7,17,31,.06);
-    --shadow-md:0 2px 5px -2px rgba(7,17,31,.10), 0 14px 28px -18px rgba(7,17,31,.24);
-    --shadow-lg:0 10px 20px -8px rgba(7,17,31,.18), 0 28px 56px -24px rgba(7,17,31,.32);
+    --shadow-sm:0 1px 2px rgba(0,0,0,.35);
+    --shadow-md:0 2px 5px -2px rgba(0,0,0,.4), 0 14px 28px -14px rgba(0,0,0,.55);
+    --shadow-lg:0 10px 20px -8px rgba(0,0,0,.45), 0 28px 56px -24px rgba(0,0,0,.6);
     --font-display:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif;
     --font-body:'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
     --font-mono:'IBM Plex Mono','SFMono-Regular',Consolas,monospace;
@@ -194,11 +194,11 @@
   }
 
   /* ---------------- APP SHELL ---------------- */
-  #app{display:none;min-height:100vh;background:var(--paper);}
+  #app{display:none;min-height:100vh;background:var(--ink);}
   #app.active{display:flex;}
   .rail{
     width:224px;flex:none;
-    background:var(--ink);color:var(--paper-text-on-ink);
+    background:var(--ink-2);color:var(--paper-text-on-ink);
     display:flex;flex-direction:column;
     position:sticky;top:0;height:100vh;
   }
@@ -220,8 +220,8 @@
     font-weight:500;transition:background .15s ease,color .15s ease;
   }
   .navlink .ic{font-family:var(--font-mono);font-size:12px;width:16px;text-align:center;color:#63798F;transition:color .15s ease;}
-  .navlink:hover{background:var(--ink-2);color:var(--paper-text-on-ink);}
-  .navlink.active{background:var(--ink-2);color:#fff;border-color:var(--line-dark);}
+  .navlink:hover{background:var(--ink-3);color:var(--paper-text-on-ink);}
+  .navlink.active{background:var(--ink-3);color:#fff;border-color:var(--line-dark);}
   .navlink.active::before{
     content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
     width:3px;height:16px;border-radius:2px;background:var(--moss);
@@ -236,12 +236,12 @@
   .canvas{flex:1;min-width:0;}
   .topbar{
     display:flex;align-items:center;justify-content:space-between;
-    padding:20px 32px;border-bottom:1px solid var(--line);
-    background:var(--surface);position:sticky;top:0;z-index:5;
-    box-shadow:0 6px 16px -12px rgba(18,20,15,.18);
+    padding:20px 32px;border-bottom:1px solid var(--line-dark);
+    background:var(--ink);position:sticky;top:0;z-index:5;
+    box-shadow:0 6px 16px -12px rgba(0,0,0,.5);
   }
-  .topbar h2{font-size:19px;font-weight:700;}
-  .topbar .sub{font-size:12.5px;color:var(--muted);margin-top:2px;}
+  .topbar h2{font-size:19px;font-weight:700;color:var(--paper-text-on-ink);}
+  .topbar .sub{font-size:12.5px;color:#9FB8C9;margin-top:2px;}
   .topbar-right{display:flex;align-items:center;gap:18px;}
   .period-wrap{position:relative;}
   .period{
@@ -266,8 +266,8 @@
   .period-menu button .chk{color:var(--moss-ink);visibility:hidden;}
   .period-menu button.active .chk{visibility:visible;}
   .who{display:flex;align-items:center;gap:9px;text-align:right;}
-  .who .name{font-size:12.5px;font-weight:700;}
-  .who .org{font-size:11px;color:var(--muted);}
+  .who .name{font-size:12.5px;font-weight:700;color:var(--paper-text-on-ink);}
+  .who .org{font-size:11px;color:#9FB8C9;}
   .avatar{
     width:30px;height:30px;border-radius:4px;background:var(--moss-ink);color:#fff;
     display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);
@@ -277,8 +277,8 @@
   .section{padding:28px 32px 64px;max-width:1180px;}
   .section-intro{margin-bottom:22px;}
   .section-intro .eyebrow{color:var(--moss);}
-  .section-intro h1{font-size:22px;margin-top:6px;}
-  .section-intro p{font-size:13.5px;color:var(--muted);margin-top:5px;max-width:56ch;}
+  .section-intro h1{font-size:22px;margin-top:6px;color:var(--paper-text-on-ink);}
+  .section-intro p{font-size:13.5px;color:#9FB8C9;margin-top:5px;max-width:56ch;}
 
   .card{
     background:var(--surface);border:1px solid var(--line);border-radius:6px;
@@ -354,7 +354,7 @@
     padding:18px 20px;display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:start;
     box-shadow:var(--shadow-sm);transition:box-shadow .18s ease,border-color .18s ease;
   }
-  .rec:hover{box-shadow:var(--shadow-md);border-color:#CFCAB4;}
+  .rec:hover{box-shadow:var(--shadow-md);border-color:#B7C9D6;}
   .rec .idx{
     width:26px;height:26px;border-radius:3px;background:var(--ink);color:#fff;
     display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);
@@ -388,10 +388,10 @@
 
   /* deep dive */
   .backlink{
-    display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);
+    display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#9FB8C9;
     cursor:pointer;margin-bottom:16px;font-family:var(--font-mono);
   }
-  .backlink:hover{color:var(--text);}
+  .backlink:hover{color:var(--paper-text-on-ink);}
   .dd-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;}
   @media (max-width:900px){.dd-grid{grid-template-columns:1fr;}}
   .schematic{
@@ -447,7 +447,7 @@
   .donut .hole{
     position:absolute;inset:20px;background:var(--surface);border-radius:50%;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    box-shadow:inset 0 1px 3px rgba(18,20,15,.08);
+    box-shadow:inset 0 1px 3px rgba(7,17,31,.08);
   }
   .donut .hole b{font-family:var(--font-mono);font-size:20px;}
   .donut .hole span{font-size:10px;color:var(--muted);margin-top:2px;}
@@ -1128,8 +1128,8 @@
         </div>
       </div>
 
-      <h3 style="font-size:14.5px;margin-top:30px;">Pricing — one simple plan</h3>
-      <p style="font-size:12.5px;color:var(--muted);margin-top:4px;max-width:70ch;">One flat rate for every fleet size. No tiers, no feature gates — every customer gets the full product from day one.</p>
+      <h3 style="font-size:14.5px;margin-top:30px;color:var(--paper-text-on-ink);">Pricing — one simple plan</h3>
+      <p style="font-size:12.5px;color:#9FB8C9;margin-top:4px;max-width:70ch;">One flat rate for every fleet size. No tiers, no feature gates — every customer gets the full product from day one.</p>
       <div class="plan popular" style="max-width:440px;margin-top:20px;">
         <div class="pname">Moveless Plan</div><div class="prange">Every fleet size, one flat rate</div>
         <div class="pprice">€100<span>/month base fee</span></div>
@@ -1181,7 +1181,7 @@
         <h1>Data Sources</h1>
         <p>Onboarding through your existing systems, analysis ready in under 10 minutes.</p>
       </div>
-      <p style="font-size:13px;color:var(--muted);max-width:70ch;margin-bottom:18px;">Moveless doesn't replace your fleet, telematics, or scheduling system. It sits on top of them and turns your existing data into a clear picture of avoidable mobility.</p>
+      <p style="font-size:13px;color:#9FB8C9;max-width:70ch;margin-bottom:18px;">Moveless doesn't replace your fleet, telematics, or scheduling system. It sits on top of them and turns your existing data into a clear picture of avoidable mobility.</p>
       <div class="upload-grid" id="uploadGrid"></div>
       <div class="card ready-bar">
         <span class="ric">⏱</span>
