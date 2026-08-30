@@ -1033,12 +1033,12 @@
       <div class="section-intro">
         <div class="eyebrow" style="color:var(--moss-ink);">WHERE IS THE FLEET RIGHT NOW</div>
         <h1>Fleet Map</h1>
-        <p>Live-simulated technician locations and job destinations across the full RheinMain service area — Frankfurt, Wiesbaden, Mainz, Darmstadt, and Hanau. Click a pin for turn-by-turn directions in Google Maps or Apple Maps.</p>
+        <p>Live-simulated technician locations and job destinations across the Frankfurt metro area — scoped to Frankfurt for now, more regions to follow. Click a pin for turn-by-turn directions in Google Maps or Apple Maps.</p>
       </div>
       <div class="map-grid">
         <div class="card">
           <div class="map-card-head">
-            <div><h3 style="font-size:14px;font-weight:700;">Live positions — RheinMain service area</h3><div class="hint" id="mapHint">13 technicians · 9 active destinations · 1 depot</div></div>
+            <div><h3 style="font-size:14px;font-weight:700;">Live positions — Frankfurt am Main</h3><div class="hint" id="mapHint">9 technicians · 5 active destinations · 1 depot</div></div>
             <div class="live-badge"><span class="dotpulse"></span>LIVE · updated <span id="liveAgo">just now</span></div>
           </div>
           <div class="fleetmap" id="fleetMap"></div>
@@ -1049,7 +1049,7 @@
             <span class="sw"><i style="background:#FF3B30;"></i>Job destination</span>
             <span class="sw"><i style="background:#1C1C1E;border-radius:2px;"></i>Depot</span>
           </div>
-          <div class="foot-note">Illustrative regional map of the RheinMain service area, not to scale — Frankfurt is shown at district level, the outer towns as single hubs. Scroll or pinch to zoom, drag to pan, or use the +/− control — the locate button recenters. Technician positions are simulated for this demo and drift automatically every few seconds. A solid connector line means the technician is on that job; a dashed line means they're en route to it — notice Daniel Krüger's long haul in from Hanau to Job #4821, the exact misallocation flagged in AI Recommendations. Click any pin or list row for details, and use the map links for real turn-by-turn navigation.</div>
+          <div class="foot-note">Illustrative city map of the Frankfurt metro area, not to scale. Scroll or pinch to zoom, drag to pan, or use the +/− control — the locate button recenters. Technician positions are simulated for this demo and drift automatically every few seconds. A solid connector line means the technician is on that job; a dashed line means they're en route to it. Click any pin or list row for details, and use the map links for real turn-by-turn navigation.</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:16px;">
           <div class="card">
@@ -1482,42 +1482,33 @@
     tb.innerHTML=html;
   })();
 
-  /* ---------- fleet map (RheinMain service area, live-simulated) ---------- */
+  /* ---------- fleet map (Frankfurt am Main, live-simulated) ---------- */
   var districts = [
-    {t:'Bockenheim',   x:60.16, y:13.26, lat:50.1249, lng:8.6512},
-    {t:'Westend',      x:62.00, y:15.00, lat:50.1190, lng:8.6650},
-    {t:'Nordend',      x:64.67, y:13.82, lat:50.1230, lng:8.6850},
-    {t:'Ostend',       x:67.33, y:17.65, lat:50.1100, lng:8.7050},
-    {t:'Sachsenhausen',x:64.67, y:20.29, lat:50.1010, lng:8.6850},
-    {t:'Niederrad',    x:58.67, y:25.29, lat:50.0850, lng:8.6400},
-    {t:'Höchst',       x:46.00, y:20.29, lat:50.1010, lng:8.5450},
-    {t:'Bornheim',     x:67.33, y:11.76, lat:50.1300, lng:8.7050},
-    {t:'Eschersheim',  x:61.33, y:7.35,  lat:50.1450, lng:8.6600},
-    {t:'Griesheim',    x:54.67, y:22.06, lat:50.0950, lng:8.6100},
-    {t:'Gallus',       x:59.33, y:18.82, lat:50.1050, lng:8.6450},
-    {t:'Wiesbaden',    x:5.31,  y:27.00, lat:50.0782, lng:8.2398},
-    {t:'Mainz',        x:9.48,  y:50.00, lat:50.0000, lng:8.2711},
-    {t:'Darmstadt',    x:60.16, y:87.41, lat:49.8728, lng:8.6512},
-    {t:'Hanau',        x:95.37, y:12.71, lat:50.1268, lng:8.9153}
+    {t:'Bockenheim',   x:61.78, y:33.47, lat:50.1249, lng:8.6512},
+    {t:'Westend',      x:69.44, y:41.33, lat:50.1190, lng:8.6650},
+    {t:'Nordend',      x:80.56, y:36.00, lat:50.1230, lng:8.6850},
+    {t:'Ostend',       x:91.67, y:53.33, lat:50.1100, lng:8.7050},
+    {t:'Sachsenhausen',x:80.56, y:65.33, lat:50.1010, lng:8.6850},
+    {t:'Niederrad',    x:55.56, y:86.67, lat:50.0850, lng:8.6400},
+    {t:'Höchst',       x:2.78,  y:65.33, lat:50.1010, lng:8.5450},
+    {t:'Bornheim',     x:91.67, y:26.67, lat:50.1300, lng:8.7050},
+    {t:'Eschersheim',  x:66.67, y:6.67,  lat:50.1450, lng:8.6600},
+    {t:'Griesheim',    x:38.89, y:73.33, lat:50.0950, lng:8.6100},
+    {t:'Gallus',       x:58.33, y:60.00, lat:50.1050, lng:8.6450}
   ];
-  var FRANKFURT_DISTRICTS=['Bockenheim','Westend','Nordend','Ostend','Sachsenhausen','Niederrad','Höchst','Bornheim','Eschersheim','Griesheim','Gallus'];
   function districtOf(name){ return districts.find(function(x){return x.t===name;}); }
 
-  var DEPOT = {name:'Central Depot', role:'Frankfurt Innenstadt · dispatch base', lat:50.1180, lng:8.6700, x:62.67, y:15.29, short:'Depot'};
+  var DEPOT = {name:'Central Depot', role:'Innenstadt · dispatch base', lat:50.1180, lng:8.6700, x:72.22, y:42.67, short:'Depot'};
   var technicians = [
     {name:'Jonas Becker',  role:'HVAC Level 2', district:'Bockenheim',    status:'Available', short:'Jonas B.'},
-    {name:'Mara Vogt',     role:'Electrical',   district:'Westend',       status:'Available', short:'Mara V.'},
+    {name:'Mara Vogt',     role:'Electrical',   district:'Westend',       status:'On job',     short:'Mara V.',  assignedDest:'Job #4821 · Frankfurt-West'},
     {name:'Elif Yildiz',   role:'Plumbing',     district:'Nordend',       status:'Available', short:'Elif Y.'},
     {name:'Kevin Wagner',  role:'HVAC Level 1', district:'Ostend',        status:'On job',     short:'Kevin W.', assignedDest:'Ostend Hafenpark'},
     {name:'Nina Schuster', role:'Electrical',   district:'Sachsenhausen', status:'En route',   short:'Nina S.',  assignedDest:'Sachsenhausen Süd'},
     {name:'Tobias Lang',   role:'HVAC Level 2', district:'Niederrad',     status:'Available', short:'Tobias L.'},
     {name:'Michael Roth',  role:'Plumbing',     district:'Höchst',        status:'On job',     short:'Michael R.', assignedDest:'Höchst Industriepark'},
     {name:'Julia Frank',   role:'HVAC Level 1', district:'Bornheim',      status:'En route',   short:'Julia F.', assignedDest:'Nordend cluster'},
-    {name:'Paul Dietrich', role:'Electrical',   district:'Gallus',        status:'Available', short:'Paul D.'},
-    {name:'Tim Brandt',    role:'Electrical',   district:'Wiesbaden',     status:'On job',     short:'Tim B.',   assignedDest:'Wiesbaden Nord cluster'},
-    {name:'Lea Hoffmann',  role:'Plumbing',     district:'Mainz',         status:'On job',     short:'Lea H.',   assignedDest:'Mainz Altstadt'},
-    {name:'Sophie Klein',  role:'HVAC Level 1', district:'Darmstadt',     status:'On job',     short:'Sophie K.',assignedDest:'Darmstadt Ost'},
-    {name:'Daniel Krüger', role:'HVAC Level 2', district:'Hanau',         status:'En route',   short:'Daniel K.',assignedDest:'Job #4821 · Frankfurt-West'}
+    {name:'Paul Dietrich', role:'Electrical',   district:'Gallus',        status:'Available', short:'Paul D.'}
   ];
   function statusSlug(s){ return s==='On job'?'onjob':(s==='En route'?'enroute':'available'); }
   technicians.forEach(function(t){
@@ -1525,20 +1516,16 @@
     t.lat=d.lat; t.lng=d.lng; t.homeX=d.x; t.homeY=d.y; t.x=d.x; t.y=d.y;
   });
   var destinations = [
-    {name:'Job #4821 · Frankfurt-West', addr:'Customer site · 14:00–16:00 window', lat:50.1155, lng:8.6153, x:55.37, y:16.03, short:'Job #4821'},
-    {name:'Nordend cluster', addr:'6 bundled appointments', lat:50.1200, lng:8.6950, x:66.00, y:14.71, short:'Nordend'},
-    {name:'Sachsenhausen Süd', addr:'Depot-return review · 9 vehicles', lat:50.0940, lng:8.6800, x:64.00, y:22.35, short:'Sachsenhausen S.'},
-    {name:'Ostend Hafenpark', addr:'Allocation review · 5 vehicles', lat:50.1050, lng:8.7150, x:68.67, y:19.12, short:'Hafenpark'},
-    {name:'Höchst Industriepark', addr:'Route consolidation · 3 vehicles', lat:50.0980, lng:8.5500, x:46.67, y:21.18, short:'Höchst'},
-    {name:'Wiesbaden Nord cluster', addr:'11 bundled customer visits', lat:50.0850, lng:8.2550, x:7.33, y:25.00, short:'Wiesbaden N.'},
-    {name:'Mainz Altstadt', addr:'Depot-return review · 9 vehicles', lat:50.0050, lng:8.2750, x:10.00, y:48.53, short:'Mainz'},
-    {name:'Darmstadt Ost', addr:'Allocation review · 5 vehicles', lat:49.8780, lng:8.6700, x:62.67, y:85.88, short:'Darmstadt O.'},
-    {name:'Hanau Innenstadt', addr:'Route consolidation · 3 vehicles · unassigned', lat:50.1300, lng:8.9200, x:96.00, y:11.76, short:'Hanau'}
+    {name:'Job #4821 · Frankfurt-West', addr:'Customer site · 14:00–16:00 window', lat:50.1155, lng:8.6153, x:41.83, y:46.00, short:'Job #4821'},
+    {name:'Nordend cluster', addr:'6 bundled appointments', lat:50.1200, lng:8.6950, x:86.11, y:40.00, short:'Nordend'},
+    {name:'Sachsenhausen Süd', addr:'Depot-return review · 9 vehicles', lat:50.0940, lng:8.6800, x:77.78, y:74.67, short:'Sachsenhausen S.'},
+    {name:'Ostend Hafenpark', addr:'Allocation review · 5 vehicles', lat:50.1050, lng:8.7150, x:97.22, y:60.00, short:'Hafenpark'},
+    {name:'Höchst Industriepark', addr:'Route consolidation · 3 vehicles', lat:50.0980, lng:8.5500, x:5.56, y:69.33, short:'Höchst'}
   ];
   var zoneLabels = districts.map(function(d){
-    var dx = d.x<50 ? -2.4 : 2.4;
-    var dy = d.y<50 ? -1.9 : 2.2;
-    return {t:d.t, x:Math.max(2,Math.min(98,d.x+dx)), y:Math.max(2,Math.min(98,d.y+dy))};
+    var dx = d.x<50 ? -3.4 : 3.4;
+    var dy = d.y<50 ? -2.4 : 2.8;
+    return {t:d.t, x:Math.max(3,Math.min(97,d.x+dx)), y:Math.max(3,Math.min(97,d.y+dy))};
   });
 
   function buildConnectors(){
@@ -1566,28 +1553,24 @@
   var SECONDARY_LINKS=[
     ['Bockenheim','Westend'],['Westend','Nordend'],['Nordend','Bornheim'],['Bornheim','Ostend'],
     ['Ostend','Sachsenhausen'],['Sachsenhausen','Niederrad'],['Niederrad','Gallus'],['Gallus','Griesheim'],
-    ['Griesheim','Höchst'],['Gallus','Bockenheim'],['Westend','Eschersheim'],['Bockenheim','Eschersheim'],
-    ['Mainz','Wiesbaden']
+    ['Griesheim','Höchst'],['Gallus','Bockenheim'],['Westend','Eschersheim'],['Bockenheim','Eschersheim']
   ];
   function buildBlocks(){
     var out='', seed=1;
     function rnd(){ seed=(seed*9301+49297)%233280; return seed/233280; }
-    var clusters=[{cx:DEPOT.x,cy:DEPOT.y,n:16,spread:3.2}];
-    FRANKFURT_DISTRICTS.forEach(function(name){
-      var d=districtOf(name);
-      clusters.push({cx:d.x,cy:d.y,n:6,spread:2.1});
-    });
-    ['Wiesbaden','Mainz','Darmstadt','Hanau'].forEach(function(name){
-      var d=districtOf(name);
-      clusters.push({cx:d.x,cy:d.y,n:5,spread:2.6});
-    });
+    var clusters=[
+      {cx:DEPOT.x,cy:DEPOT.y,n:16,spread:13},{cx:61.78,cy:33.47,n:8,spread:9},
+      {cx:80.56,cy:36.00,n:7,spread:8},{cx:80.56,cy:65.33,n:7,spread:8},
+      {cx:58.33,cy:60.00,n:6,spread:8},{cx:55.56,cy:86.67,n:5,spread:7},
+      {cx:38.89,cy:73.33,n:5,spread:7},{cx:91.67,cy:26.67,n:5,spread:7},{cx:2.78,cy:65.33,n:5,spread:7}
+    ];
     clusters.forEach(function(c){
       for(var i=0;i<c.n;i++){
         var ang=rnd()*Math.PI*2, rad=rnd()*c.spread;
         var bx=c.cx+Math.cos(ang)*rad, by=c.cy+Math.sin(ang)*rad*0.62;
-        if(bx<1||bx>99||by<1||by>99) continue;
-        var w=0.5+rnd()*1.0, h=0.4+rnd()*0.8, rot=(rnd()*40-20).toFixed(1);
-        out+='<rect x="'+(-w/2).toFixed(2)+'" y="'+(-h/2).toFixed(2)+'" width="'+w.toFixed(2)+'" height="'+h.toFixed(2)+'" rx="0.12" '+
+        if(bx<1.5||bx>98.5||by<1.5||by>98.5) continue;
+        var w=1.1+rnd()*2.1, h=0.9+rnd()*1.6, rot=(rnd()*40-20).toFixed(1);
+        out+='<rect x="'+(-w/2).toFixed(2)+'" y="'+(-h/2).toFixed(2)+'" width="'+w.toFixed(2)+'" height="'+h.toFixed(2)+'" rx="0.22" '+
           'fill="#E6E1D3" opacity="0.55" transform="translate('+bx.toFixed(2)+' '+by.toFixed(2)+') rotate('+rot+')"/>';
       }
     });
@@ -1596,41 +1579,39 @@
   function buildBasemap(){
     var roads='';
     districts.forEach(function(d,i){
-      var dx=d.x-DEPOT.x, dy=d.y-DEPOT.y, len=Math.sqrt(dx*dx+dy*dy);
-      var bend=(i%2===0?1:-1)*Math.min(len*0.09, 9);
+      var bend=(i%2===0?1:-1)*(3+(i%3)*1.4);
       var path=curvedPath(DEPOT.x,DEPOT.y,d.x,d.y,bend);
-      roads+='<path d="'+path+'" fill="none" stroke="#D9D6CC" stroke-width="0.9" stroke-linecap="round" opacity="0.9"/>';
-      roads+='<path d="'+path+'" fill="none" stroke="#FFFFFF" stroke-width="0.42" stroke-linecap="round" opacity="0.95"/>';
+      roads+='<path d="'+path+'" fill="none" stroke="#D9D6CC" stroke-width="1.15" stroke-linecap="round" opacity="0.9"/>';
+      roads+='<path d="'+path+'" fill="none" stroke="#FFFFFF" stroke-width="0.55" stroke-linecap="round" opacity="0.95"/>';
     });
     var secondary='';
     SECONDARY_LINKS.forEach(function(pair,i){
       var a=districtOf(pair[0]), b=districtOf(pair[1]);
       if(!a||!b) return;
-      var dx=b.x-a.x, dy=b.y-a.y, len=Math.sqrt(dx*dx+dy*dy);
-      var path=curvedPath(a.x,a.y,b.x,b.y,(i%2===0?1:-1)*Math.min(len*0.07,5));
-      secondary+='<path d="'+path+'" fill="none" stroke="#DEDBD0" stroke-width="0.45" stroke-linecap="round" opacity="0.75"/>';
-      secondary+='<path d="'+path+'" fill="none" stroke="#FFFFFF" stroke-width="0.2" stroke-linecap="round" opacity="0.85"/>';
+      var path=curvedPath(a.x,a.y,b.x,b.y,(i%2===0?1:-1)*2.4);
+      secondary+='<path d="'+path+'" fill="none" stroke="#DEDBD0" stroke-width="0.55" stroke-linecap="round" opacity="0.75"/>';
+      secondary+='<path d="'+path+'" fill="none" stroke="#FFFFFF" stroke-width="0.26" stroke-linecap="round" opacity="0.85"/>';
     });
     var parks =
-      '<ellipse cx="58.5" cy="10.5" rx="2.6" ry="1.8" fill="#CDE7C2" opacity="0.85"/>'+
-      '<ellipse cx="68" cy="13" rx="2" ry="1.4" fill="#CDE7C2" opacity="0.85"/>'+
-      '<ellipse cx="59" cy="24" rx="2.8" ry="1.7" fill="#CDE7C2" opacity="0.8"/>';
+      '<ellipse cx="30" cy="35" rx="9" ry="6" fill="#CDE7C2" opacity="0.85"/>'+
+      '<ellipse cx="72" cy="18" rx="7" ry="5" fill="#CDE7C2" opacity="0.85"/>'+
+      '<ellipse cx="60" cy="82" rx="8" ry="5.5" fill="#CDE7C2" opacity="0.8"/>';
     var bridges =
-      '<rect x="-0.9" y="-0.4" width="1.8" height="0.8" rx="0.16" fill="#FFFFFF" opacity="0.95" transform="translate(62 19.6) rotate(20)"/>'+
-      '<rect x="-0.9" y="-0.4" width="1.8" height="0.8" rx="0.16" fill="#FFFFFF" opacity="0.95" transform="translate(52 21.8) rotate(-12)"/>';
+      '<rect x="-1.5" y="-0.7" width="3" height="1.4" rx="0.3" fill="#FFFFFF" opacity="0.95" transform="translate(58 69.5) rotate(28)"/>'+
+      '<rect x="-1.5" y="-0.7" width="3" height="1.4" rx="0.3" fill="#FFFFFF" opacity="0.95" transform="translate(77 62.2) rotate(-15)"/>';
     return '<svg class="basemap" viewBox="0 0 100 100" preserveAspectRatio="none">'+
       '<rect x="0" y="0" width="100" height="100" fill="#F1EEE6"/>'+
       parks+
       buildBlocks()+
       secondary+
-      '<path d="M 38,21.5 C 46,23 52,22.5 55,21 C 58,19.5 61,20 64.5,20.3 C 68,20.6 71,19 75,17.5" '+
-        'fill="none" stroke="#8FC4D6" stroke-width="2.3" stroke-linecap="round" opacity="0.55"/>'+
-      '<path d="M 38,21.5 C 46,23 52,22.5 55,21 C 58,19.5 61,20 64.5,20.3 C 68,20.6 71,19 75,17.5" '+
-        'fill="none" stroke="#AEDCE9" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>'+
+      '<path d="M -3,79 C 14,83 30,81 39,73 C 48,65 58,72 66,68 C 74,64 84,67 92,60 C 96,57 100,57 103,58" '+
+        'fill="none" stroke="#8FC4D6" stroke-width="7" stroke-linecap="round" opacity="0.55"/>'+
+      '<path d="M -3,79 C 14,83 30,81 39,73 C 48,65 58,72 66,68 C 74,64 84,67 92,60 C 96,57 100,57 103,58" '+
+        'fill="none" stroke="#AEDCE9" stroke-width="5" stroke-linecap="round" opacity="0.85"/>'+
       bridges+
       roads+
-      '<ellipse cx="'+DEPOT.x+'" cy="'+DEPOT.y+'" rx="5" ry="4" fill="none" stroke="#F3C878" stroke-width="0.5" opacity="0.75"/>'+
-      '<ellipse cx="'+DEPOT.x+'" cy="'+DEPOT.y+'" rx="5" ry="4" fill="none" stroke="#FDE3AE" stroke-width="0.22" opacity="0.9"/>'+
+      '<ellipse cx="'+DEPOT.x+'" cy="'+DEPOT.y+'" rx="13" ry="10.5" fill="none" stroke="#F3C878" stroke-width="1.3" opacity="0.75"/>'+
+      '<ellipse cx="'+DEPOT.x+'" cy="'+DEPOT.y+'" rx="13" ry="10.5" fill="none" stroke="#FDE3AE" stroke-width="0.5" opacity="0.9"/>'+
     '</svg>';
   }
 
@@ -1672,7 +1653,7 @@
   }
 
   /* ---- zoom & pan ---- */
-  var mapView={scale:1, tx:0, ty:0, min:1, max:8};
+  var mapView={scale:1, tx:0, ty:0, min:1, max:4.5};
   function applyMapTransform(){
     mapContentEl.style.transform='translate('+mapView.tx.toFixed(1)+'px,'+mapView.ty.toFixed(1)+'px) scale('+mapView.scale.toFixed(3)+')';
   }
@@ -1773,7 +1754,7 @@
     destinations.forEach(function(d){ inner+=buildPin(d,'dest'); });
 
     var chrome='<div class="map-search"><span class="search-ic">⌕</span><input type="text" id="mapSearch" placeholder="Search technicians, jobs, districts…"></div>';
-    chrome+='<div class="map-scale"><div class="map-scale-bar"></div><span>≈ 8 km</span></div>';
+    chrome+='<div class="map-scale"><div class="map-scale-bar"></div><span>≈ 500 m</span></div>';
     chrome+='<button type="button" class="map-chrome-btn compass-btn" id="compassBtn" title="North" aria-label="Compass">'+COMPASS_ICON+'</button>';
     chrome+='<div class="zoom-ctrl"><button type="button" id="zoomIn" aria-label="Zoom in">+</button><div class="zdiv"></div><button type="button" id="zoomOut" aria-label="Zoom out">−</button></div>';
     chrome+='<button type="button" class="map-chrome-btn locate-btn" id="locateBtn" title="Recenter and refresh live positions" aria-label="Recenter and refresh live positions">'+LOCATE_ICON+'</button>';
