@@ -932,71 +932,11 @@
       <div class="backlink" id="backToRecs">← Back to recommendations</div>
       <div class="section-intro">
         <div class="eyebrow" style="color:var(--moss-ink);">DEEP-DIVE ANALYSIS</div>
-        <h1>Service Job #4821</h1>
-        <p>Customer: Frankfurt-West · Time window 14:00–16:00 · both technicians available</p>
+        <h1 id="ddTitle">Service Job #4821</h1>
+        <p id="ddContext">Customer: Frankfurt-West · Time window 14:00–16:00 · both technicians available</p>
       </div>
 
-      <div class="dd-grid">
-        <div class="card">
-          <div class="card-head">
-            <div><h3>Current vs. AI-suggested assignment</h3><div class="hint">96% High Confidence</div></div>
-          </div>
-          <div class="schematic">
-            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-              <line x1="20" y1="22" x2="70" y2="55" stroke="var(--rust)" stroke-width="0.6" stroke-dasharray="2.5 2.5"/>
-              <line x1="45" y1="72" x2="70" y2="55" stroke="var(--moss)" stroke-width="0.6"/>
-            </svg>
-            <div class="node current" style="left:20%;top:22%;"><div class="pt"></div><div class="tag"><b>Hanau</b><span>Daniel Krüger · 42 km</span></div></div>
-            <div class="node" style="left:45%;top:72%;"><div class="pt" style="background:var(--moss);"></div><div class="tag"><b>Frankfurt-Bockenheim</b><span>Jonas Becker · 7 km</span></div></div>
-            <div class="node job" style="left:70%;top:55%;"><div class="pt"></div><div class="tag"><b>Frankfurt-West</b><span>Job #4821 · 14:00</span></div></div>
-          </div>
-          <div class="assign-compare">
-            <div class="assign-box current">
-              <div class="al">Current Assignment</div>
-              <div class="name">Daniel Krüger</div>
-              <div class="from">from Hanau</div>
-              <div class="dist">42 km</div>
-            </div>
-            <div class="assign-box suggested">
-              <div class="al">AI Alternative</div>
-              <div class="name">Jonas Becker</div>
-              <div class="from">from Frankfurt-Bockenheim</div>
-              <div class="dist">7 km</div>
-            </div>
-          </div>
-
-          <div class="card-head" style="border-top:1px solid var(--line);"><h3>Necessary vs. avoidable</h3></div>
-          <div class="stackbar" style="margin-bottom:18px;">
-            <div class="stackrow"><span>Current trip</span><span class="n">42 km</span></div>
-            <div class="track" style="display:flex;">
-              <i style="background:var(--ink);width:16.7%;"></i><i style="background:var(--rust);width:83.3%;"></i>
-            </div>
-            <div class="chart-legend" style="padding:8px 0 0;">
-              <span class="sw"><i style="background:var(--ink);"></i>Necessary minimum · 7 km</span>
-              <span class="sw"><i style="background:var(--rust);"></i>Avoidable mobility · 35 km</span>
-            </div>
-          </div>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:16px;">
-          <div class="card">
-            <div class="card-head"><h3>Savings from this reassignment</h3></div>
-            <div class="savings-list">
-              <div class="srow"><span class="sl">🛣️ Distance</span><span class="sv">35 km</span></div>
-              <div class="srow"><span class="sl">💶 Cost</span><span class="sv" style="color:var(--moss-ink);">€28.60</span></div>
-              <div class="srow"><span class="sl">🌿 CO₂</span><span class="sv" style="color:var(--moss-ink);">8.1 kg</span></div>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-head"><div><h3>Why Moveless considers this avoidable</h3><div class="hint">All operational constraints checked</div></div></div>
-            <div class="checklist">
-              <div class="checkrow"><span class="ok">✓</span>Same technician qualification (HVAC Level 2)</div>
-              <div class="checkrow"><span class="ok">✓</span>Same customer time window fulfilled (14:00–16:00)</div>
-              <div class="checkrow"><span class="ok">✓</span>Vehicle equipped with required parts inventory</div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <div class="dd-grid" id="ddGrid"></div>
     </section>
 
     <!-- WASTE ANALYSIS -->
@@ -1249,6 +1189,7 @@
   /* ---------- helpers ---------- */
   function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
   function fmt1(n){ return n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1}); }
+  function fmtMoney(n){ return n%1===0 ? fmt(n) : n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function showToast(msg){
     var t=document.getElementById('toast');
     t.textContent=msg; t.classList.add('show');
@@ -1433,16 +1374,127 @@
             '<div class="f"><div class="fl">CO₂ / month</div><div class="fv">'+fmt1(r.co2)+' t</div></div>'+
           '</div>'+
           '<div class="confidence '+confClass+'">◐ '+r.conf+'% '+r.confLabel+'</div>'+
-          (i===0?'<div class="link-btn" data-open="deepdive">View analysis →</div>':'<div class="link-btn" style="opacity:.45;cursor:default;">View analysis →</div>')+
+          '<div class="link-btn" data-open="deepdive" data-idx="'+i+'">View analysis →</div>'+
         '</div>'+
       '</div>';
     });
     list.innerHTML=html;
     list.querySelectorAll('[data-open="deepdive"]').forEach(function(b){
-      b.addEventListener('click', function(){ showSection('deepdive'); });
+      b.addEventListener('click', function(){ showSection('deepdive'); renderDeepDive(parseInt(b.dataset.idx,10)); });
     });
   })();
   document.getElementById('backToRecs').addEventListener('click', function(){ showSection('recs'); });
+
+  /* ---------- deep-dive detail (one per recommendation) ---------- */
+  var deepDives=[
+    { title:'Service Job #4821',
+      context:'Customer: Frankfurt-West · Time window 14:00–16:00 · both technicians available',
+      type:'reassign',
+      schematic:{
+        current:{name:'Hanau', sub:'Daniel Krüger · 42 km', x:20,y:22, color:'var(--rust)'},
+        suggested:{name:'Frankfurt-Bockenheim', sub:'Jonas Becker · 7 km', x:45,y:72, color:'var(--moss)'},
+        job:{name:'Frankfurt-West', sub:'Job #4821 · 14:00', x:70,y:55}
+      },
+      current:{label:'Current Assignment', name:'Daniel Krüger', sub:'from Hanau', dist:'42 km'},
+      suggested:{label:'AI Alternative', name:'Jonas Becker', sub:'from Frankfurt-Bockenheim', dist:'7 km'},
+      trip:{necessaryKm:7, avoidableKm:35, totalKm:42},
+      savings:{km:35, cost:28.60, co2:8.1, co2Unit:'kg', perMonth:false},
+      checklist:['Same technician qualification (HVAC Level 2)','Same customer time window fulfilled (14:00–16:00)','Vehicle equipped with required parts inventory']
+    },
+    { title:'Wiesbaden Appointment Bundling',
+      context:'Region: Wiesbaden · 11 customers in the same service area · currently spread across 4 visit days',
+      type:'pattern',
+      current:{label:'Current pattern', name:'4 separate visit days', sub:'11 customers visited across four days, each requiring a full round trip from the depot.'},
+      suggested:{label:'AI-suggested pattern', name:'2 visit days', sub:'The same 11 customers grouped by proximity, within their existing time windows.'},
+      savings:{km:1120, cost:940, co2:0.29, co2Unit:'t', perMonth:true},
+      checklist:['All original customer time windows still met','No qualification mismatch between grouped stops','Pattern confirmed across 4 weeks of appointment history']
+    },
+    { title:'Mainz Depot-Return Reduction',
+      context:'Region: Mainz · 14 occasions where a vehicle returned to the depot between two jobs',
+      type:'pattern',
+      current:{label:'Current pattern', name:'Return to depot between jobs', sub:'The vehicle drives back to the depot, then departs again for the next job.'},
+      suggested:{label:'AI-suggested pattern', name:'Direct to next job', sub:'Skip the depot stop whenever no restocking is required.'},
+      savings:{km:760, cost:690, co2:0.18, co2Unit:'t', perMonth:true},
+      checklist:['Vehicle inventory confirmed sufficient for the next job','No scheduled restocking or handover at the depot','Next job within direct driving range']
+    },
+    { title:'Darmstadt Technician Allocation',
+      context:'Region: Darmstadt · 9 appointments where dispatch defaulted to whoever was free next',
+      type:'pattern',
+      current:{label:'Current pattern', name:'Next available technician assigned', sub:'Dispatch defaults to whoever is free next, regardless of distance.'},
+      suggested:{label:'AI-suggested pattern', name:'Closest qualified technician assigned', sub:'Dispatch by proximity and qualification match instead of queue order.'},
+      savings:{km:540, cost:510, co2:0.14, co2Unit:'t', perMonth:true},
+      checklist:['Qualification match verified for every reassignment','Customer time windows unaffected','Applied only when a closer technician has matching skills']
+    },
+    { title:'Hanau Route Consolidation',
+      context:'Region: Hanau · 6 jobs driven as separate routes despite shared timing and area',
+      type:'pattern',
+      current:{label:'Current pattern', name:'6 jobs driven as separate routes', sub:'Each appointment dispatched independently despite shared timing and area.'},
+      suggested:{label:'AI-suggested pattern', name:'Bundled into one route', sub:'Sequenced by location and time window into a single technician route.'},
+      savings:{km:240, cost:360, co2:0.06, co2Unit:'t', perMonth:true},
+      checklist:['All six time windows compatible with one sequenced route','Single technician has capacity for all six jobs','No special equipment required at only one stop']
+    }
+  ];
+  function renderDeepDive(idx){
+    var dd=deepDives[idx], r=recs[idx];
+    document.getElementById('ddTitle').textContent=dd.title;
+    document.getElementById('ddContext').textContent=dd.context;
+    var confPct=r.conf+'% '+(r.conf>=90?'High':(r.conf>=75?'Medium':'Low'))+' Confidence';
+
+    var leftCard;
+    if(dd.type==='reassign'){
+      var s=dd.schematic, nec=dd.trip.necessaryKm, avo=dd.trip.avoidableKm, tot=dd.trip.totalKm;
+      var necPct=(nec/tot*100), avoPct=(avo/tot*100);
+      leftCard='<div class="card">'+
+        '<div class="card-head"><div><h3>Current vs. AI-suggested assignment</h3><div class="hint">'+confPct+'</div></div></div>'+
+        '<div class="schematic">'+
+          '<svg viewBox="0 0 100 100" preserveAspectRatio="none">'+
+            '<line x1="'+s.current.x+'" y1="'+s.current.y+'" x2="'+s.job.x+'" y2="'+s.job.y+'" stroke="var(--rust)" stroke-width="0.6" stroke-dasharray="2.5 2.5"/>'+
+            '<line x1="'+s.suggested.x+'" y1="'+s.suggested.y+'" x2="'+s.job.x+'" y2="'+s.job.y+'" stroke="var(--moss)" stroke-width="0.6"/>'+
+          '</svg>'+
+          '<div class="node current" style="left:'+s.current.x+'%;top:'+s.current.y+'%;"><div class="pt"></div><div class="tag"><b>'+s.current.name+'</b><span>'+s.current.sub+'</span></div></div>'+
+          '<div class="node" style="left:'+s.suggested.x+'%;top:'+s.suggested.y+'%;"><div class="pt" style="background:var(--moss);"></div><div class="tag"><b>'+s.suggested.name+'</b><span>'+s.suggested.sub+'</span></div></div>'+
+          '<div class="node job" style="left:'+s.job.x+'%;top:'+s.job.y+'%;"><div class="pt"></div><div class="tag"><b>'+s.job.name+'</b><span>'+s.job.sub+'</span></div></div>'+
+        '</div>'+
+        '<div class="assign-compare">'+
+          '<div class="assign-box current"><div class="al">'+dd.current.label+'</div><div class="name">'+dd.current.name+'</div><div class="from">'+dd.current.sub+'</div><div class="dist">'+dd.current.dist+'</div></div>'+
+          '<div class="assign-box suggested"><div class="al">'+dd.suggested.label+'</div><div class="name">'+dd.suggested.name+'</div><div class="from">'+dd.suggested.sub+'</div><div class="dist">'+dd.suggested.dist+'</div></div>'+
+        '</div>'+
+        '<div class="card-head" style="border-top:1px solid var(--line);"><h3>Necessary vs. avoidable</h3></div>'+
+        '<div class="stackbar" style="margin-bottom:18px;">'+
+          '<div class="stackrow"><span>Current trip</span><span class="n">'+tot+' km</span></div>'+
+          '<div class="track" style="display:flex;"><i style="background:var(--ink);width:'+necPct+'%;"></i><i style="background:var(--rust);width:'+avoPct+'%;"></i></div>'+
+          '<div class="chart-legend" style="padding:8px 0 0;"><span class="sw"><i style="background:var(--ink);"></i>Necessary minimum · '+nec+' km</span><span class="sw"><i style="background:var(--rust);"></i>Avoidable mobility · '+avo+' km</span></div>'+
+        '</div>'+
+      '</div>';
+    } else {
+      leftCard='<div class="card">'+
+        '<div class="card-head"><div><h3>Current vs. AI-suggested pattern</h3><div class="hint">'+confPct+'</div></div></div>'+
+        '<div class="assign-compare">'+
+          '<div class="assign-box current"><div class="al">'+dd.current.label+'</div><div class="name">'+dd.current.name+'</div><div class="from" style="margin-top:8px;line-height:1.5;">'+dd.current.sub+'</div></div>'+
+          '<div class="assign-box suggested"><div class="al">'+dd.suggested.label+'</div><div class="name">'+dd.suggested.name+'</div><div class="from" style="margin-top:8px;line-height:1.5;">'+dd.suggested.sub+'</div></div>'+
+        '</div>'+
+      '</div>';
+    }
+
+    var per=dd.savings.perMonth?' / month':'';
+    var rightCard=
+      '<div class="card">'+
+        '<div class="card-head"><h3>Savings from this '+(dd.type==='reassign'?'reassignment':'change')+'</h3></div>'+
+        '<div class="savings-list">'+
+          '<div class="srow"><span class="sl">🛣️ Distance'+per+'</span><span class="sv">'+fmt(dd.savings.km)+' km</span></div>'+
+          '<div class="srow"><span class="sl">💶 Cost'+per+'</span><span class="sv" style="color:var(--moss-ink);">€'+fmtMoney(dd.savings.cost)+'</span></div>'+
+          '<div class="srow"><span class="sl">🌿 CO₂'+per+'</span><span class="sv" style="color:var(--moss-ink);">'+dd.savings.co2+' '+dd.savings.co2Unit+'</span></div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="card">'+
+        '<div class="card-head"><div><h3>Why Moveless considers this avoidable</h3><div class="hint">All operational constraints checked</div></div></div>'+
+        '<div class="checklist">'+dd.checklist.map(function(c){return '<div class="checkrow"><span class="ok">✓</span>'+c+'</div>';}).join('')+'</div>'+
+      '</div>';
+
+    document.getElementById('ddGrid').innerHTML=leftCard+'<div style="display:flex;flex-direction:column;gap:16px;">'+rightCard+'</div>';
+    document.getElementById('topbarTitle').textContent=dd.title;
+    document.getElementById('topbarSub').textContent=dd.context.split(' · ')[0].replace(/^Customer:\s*|^Region:\s*/,'')+' · Deep-Dive Analysis';
+  }
 
   /* ---------- waste donut + regions ---------- */
   var wasteCats=[
